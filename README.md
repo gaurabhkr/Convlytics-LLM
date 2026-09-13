@@ -45,6 +45,20 @@ Convlytics-LLM is an advanced conversational AI application that helps users mas
 
 ---
 
+## 🔄 Recent Updates
+
+> **Note on Data Persistence**: Session analytics are currently stored in thread-safe concurrent in-memory structures per user. Redis has been integrated for persistent short-term LLM conversation memory (sliding 10-message window). Full database persistence for historical analytics will be introduced in an upcoming release.
+
+- ✅ **Separated Service Layer & Controller Layer**: Cleaned up code structure into dedicated `ConvlyticsLLMService` and `ConvolyticsLLMController`.
+- ✅ **Refactored Prompts**: Isolated `Preprompt` and `FeedbackPreprompt` into external resource files.
+- ✅ **Code & Thread-Safety Optimizations**: Updated instance data structures to `ConcurrentHashMap` for safe multi-user concurrent handling.
+- ✅ **Dual LLM Architecture**: Separated the LLM workload into specialized models:
+  - **Conversation LLM**: `cohere/north-mini-code:free` (Northcode Model).
+  - **Feedback LLM**: `nemotron-3-super-120b-a12b:free` (Nvidia Model for fast responses under 10s).
+- ✅ **Persistent Chat Memory**: Integrated Redis-backed chat memory repository for sliding window message context.
+
+---
+
 ## 🛠️ Tech Stack
 
 ### **Backend**
@@ -53,14 +67,17 @@ Convlytics-LLM is an advanced conversational AI application that helps users mas
 | Java | 21 | Core language |
 | Spring Boot | 3.5.9 | Application framework |
 | Spring AI | 1.1.2 | LLM integration |
+| Spring Security | - | Authentication & Security Filter Chain |
+| Spring Data Redis | - | Short-term chat memory persistence |
 | Maven | - | Dependency management |
 
 ### **AI & Models**
-| Service | Purpose |
-|---------|---------|
-| **OpenRouter API** | LLM conversations (Nemotron 3 Nano) |
-| **Deepgram** | Speech-to-Text (Nova-3 model) |
-| **Deepgram** | Text-to-Speech (Aura models) |
+| Service | Purpose | Model |
+|---------|---------|-------|
+| **OpenRouter API** | Voice Conversation LLM | `cohere/north-mini-code:free` |
+| **OpenRouter API** | Final Feedback LLM | `nemotron-3-super-120b-a12b:free` |
+| **Deepgram** | Speech-to-Text | `nova-3` (Language: `en-IN` / `en-US`) |
+| **Deepgram** | Text-to-Speech | Aura models (`aura-2-zeus-en`, etc.) |
 
 ### **Frontend**
 | Technology | Purpose |
@@ -87,6 +104,7 @@ Before running Convlytics-LLM, ensure you have:
 - **Maven 3.6+** for building the project
 - **OpenAI-compatible API** access (e.g., OpenRouter, OpenAI)
 - **Deepgram API** key for speech services
+- **Redis Server** for persistent chat memory
 
 ### Installation
 
@@ -96,7 +114,7 @@ Before running Convlytics-LLM, ensure you have:
    cd Convlytics-LLM
    ```
 
-2. **Configure API Keys**
+2. **Configure API Keys & Database**
    
    Open `src/main/resources/application.properties` and update with your credentials:
    
@@ -108,7 +126,15 @@ Before running Convlytics-LLM, ensure you have:
    # Deepgram Configuration
    deepgram.api-key=YOUR_DEEPGRAM_API_KEY
    deepgram.base-url=https://api.deepgram.com/v1/speak
+   
+   # Redis Configuration
+   spring.data.redis.url=YOUR_REDIS_URL
+   spring.data.redis.ssl.enabled=true
    ```
+
+   > [!CAUTION]
+   > **SECURITY WARNING: DO NOT SHARE OR COMMIT SENSITIVE INFORMATION**
+   > Never commit real API keys, secrets, access tokens, or database URLs to public repositories or shared documents. Always use environment variables or local `.properties` files (excluded via `.gitignore`) to protect your credentials.
 
    > **Note**: The application uses OpenRouter by default. Replace `BASE_URL` with your OpenAI-compatible endpoint.
 
@@ -133,16 +159,27 @@ Before running Convlytics-LLM, ensure you have:
 
 ## ⚙️ Configuration
 
-### LLM Model Configuration
+### LLM Model Architecture & Configuration
 
-The default LLM model is **Nvidia Nemotron 3 Nano** (30B parameters), which is configured in:
-- `ConvolyticsLLMConfiguration.java` (line 38)
+Convlytics-LLM utilizes a dual LLM architecture configured in `ConvolyticsLLMConfiguration.java`:
 
-To change the model:
+1. **Conversation LLM (`@Qualifier("northcode")`)**:
+   - **Model**: `cohere/north-mini-code:free`
+   - **Purpose**: Powers real-time voice interview questions and responses.
+   - **Memory**: Backed by `RedisChatMemoryRepository` maintaining a sliding message window of 10 messages for conversation continuity.
+
+2. **Feedback LLM (`@Qualifier("nvidia")`)**:
+   - **Model**: `nemotron-3-super-120b-a12b:free`
+   - **Purpose**: Generates overall grammar analysis and detailed performance feedback.
+
+To modify the models:
 ```java
-var options = OpenAiChatOptions.builder()
-    .model("your-model-name")  // Change this
-    .build();
+@Bean
+@Qualifier("northcode")
+public OpenAiChatModel northcodechatmodel() {
+    var options = OpenAiChatOptions.builder().model("your-conversation-model").build();
+    ...
+}
 ```
 
 ### Speech Model Configuration
@@ -199,20 +236,26 @@ Convlytics-LLM/
 │   └── main/
 │       ├── java/com/convlytics/Convlytics_LLM/
 │       │   ├── Configuration/
-│       │   │   └── ConvolyticsLLMConfiguration.java    # Spring AI & LLM setup
+│       │   │   ├── ConvolyticsLLMConfiguration.java      # Spring AI & Dual LLM setup
+│       │   │   ├── ConvlyticsLLMSecurityConfiguration.java# Spring Security filter chain
+│       │   │   ├── ConvlyticsLLMUserConfig.java          # User details configuration
+│       │   │   └── RedisChatMemoryRepository.java        # Redis persistent chat memory
 │       │   ├── Controller/
-│       │   │   └── ConvolyticsLLMController.java       # REST API endpoints
+│       │   │   └── ConvolyticsLLMController.java         # REST API endpoints
 │       │   ├── Services/
-│       │   │   ├── DeepgramSTT.java                    # Speech-to-Text service
-│       │   │   └── DeepgramTTS.java                    # Text-to-Speech service
-│       │   └── ConvlyticsLlmApplication.java           # Main application
+│       │   │   ├── ConvlyticsLLMService.java             # Core business & workflow service
+│       │   │   ├── DeepgramSTT.java                      # Speech-to-Text service
+│       │   │   └── DeepgramTTS.java                      # Text-to-Speech service
+│       │   └── ConvlyticsLlmApplication.java             # Main application
 │       └── resources/
-│           ├── application.properties                   # Configuration
+│           ├── Preprompt                                 # System prompt for interview conversation
+│           ├── FeedbackPreprompt                         # System prompt for performance feedback
+│           ├── application.properties                     # Configuration properties
 │           └── static/
-│               ├── index.html                          # Landing page
-│               ├── Conversations.html                   # AI Interview interface
-│               └── Analysis.html                        # Analytics dashboard
-├── pom.xml                                             # Maven dependencies
+│               ├── index.html                            # Landing page
+│               ├── Conversations.html                     # AI Interview interface
+│               └── Analysis.html                          # Analytics dashboard
+├── pom.xml                                               # Maven dependencies
 └── README.md
 ```
 
