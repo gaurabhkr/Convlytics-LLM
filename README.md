@@ -94,6 +94,98 @@ Convlytics-LLM is an advanced conversational AI application that helps users mas
 
 ---
 
+## 📖 Usage
+
+### Starting an Interview Session
+
+1. **Navigate to the AI Interview page**
+   - Click "AI Interview" in the navigation bar
+
+2. **Start a new meeting**
+   - Click the "New Meeting" button
+   - Grant microphone permissions when prompted
+
+3. **Interact with the AI**
+   - Click the microphone button to start recording
+   - Speak your answer or question
+   - Click again to stop recording
+   - The AI will process and respond with voice
+
+4. **End the session**
+   - Click "End Meeting" when finished
+
+### Viewing Analytics
+
+1. **Access the Analysis page**
+   - Click "Analysis" in the navigation bar
+
+2. **Review your performance**
+   - **Overall Score**: Your pronunciation accuracy percentage
+   - **Word Categories**: See which words need improvement
+   - **Transcription**: Full text of your conversation
+   - **AI Feedback**: Personalized grammar and performance tips
+
+---
+
+## 🧠 How It Works
+
+### Conversation Flow
+
+```mermaid
+graph LR
+    A[User speaks] --> B[Deepgram STT]
+    B --> C[Extract text + confidence scores]
+    C --> D[LLM processes conversation]
+    D --> E[Generate response]
+    E --> F[Deepgram TTS]
+    F --> G[Play audio to user]
+    C --> H[Store word confidence data]
+```
+
+### Pronunciation Analysis
+
+1. **Real-time Scoring**: Each spoken word receives a confidence score (0.0 - 1.0)
+2. **Categorization**:
+   - **Low (< 0.6)**: Needs significant improvement
+   - **Medium (0.6 - 0.8)**: Almost there, minor improvements needed
+   - **High (> 0.8)**: Excellent pronunciation
+3. **Overall Score**: Calculated as percentage of well-pronounced words
+
+---
+
+## 📁 Project Structure
+
+```
+Convlytics-LLM/
+├── src/
+│   └── main/
+│       ├── java/com/convlytics/Convlytics_LLM/
+│       │   ├── Configuration/
+│       │   │   ├── ConvolyticsLLMConfiguration.java      # Spring AI & Dual LLM setup
+│       │   │   ├── ConvlyticsLLMSecurityConfiguration.java# Spring Security filter chain
+│       │   │   ├── ConvlyticsLLMUserConfig.java          # User details configuration
+│       │   │   └── RedisChatMemoryRepository.java        # Redis persistent chat memory
+│       │   ├── Controller/
+│       │   │   └── ConvolyticsLLMController.java         # REST API endpoints
+│       │   ├── Services/
+│       │   │   ├── ConvlyticsLLMService.java             # Core business & workflow service
+│       │   │   ├── DeepgramSTT.java                      # Speech-to-Text service
+│       │   │   └── DeepgramTTS.java                      # Text-to-Speech service
+│       │   └── ConvlyticsLlmApplication.java             # Main application
+│       └── resources/
+│           ├── Preprompt                                 # System prompt for interview conversation
+│           ├── FeedbackPreprompt                         # System prompt for performance feedback
+│           ├── application.properties                     # Configuration properties
+│           └── static/
+│               ├── index.html                            # Landing page
+│               ├── Conversations.html                     # AI Interview interface
+│               └── Analysis.html                          # Analytics dashboard
+├── pom.xml                                               # Maven dependencies
+└── README.md
+```
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -195,72 +287,6 @@ public OpenAiChatModel northcodechatmodel() {
 
 ---
 
-## 📖 Usage
-
-### Starting an Interview Session
-
-1. **Navigate to the AI Interview page**
-   - Click "AI Interview" in the navigation bar
-
-2. **Start a new meeting**
-   - Click the "New Meeting" button
-   - Grant microphone permissions when prompted
-
-3. **Interact with the AI**
-   - Click the microphone button to start recording
-   - Speak your answer or question
-   - Click again to stop recording
-   - The AI will process and respond with voice
-
-4. **End the session**
-   - Click "End Meeting" when finished
-
-### Viewing Analytics
-
-1. **Access the Analysis page**
-   - Click "Analysis" in the navigation bar
-
-2. **Review your performance**
-   - **Overall Score**: Your pronunciation accuracy percentage
-   - **Word Categories**: See which words need improvement
-   - **Transcription**: Full text of your conversation
-   - **AI Feedback**: Personalized grammar and performance tips
-
----
-
-## 📁 Project Structure
-
-```
-Convlytics-LLM/
-├── src/
-│   └── main/
-│       ├── java/com/convlytics/Convlytics_LLM/
-│       │   ├── Configuration/
-│       │   │   ├── ConvolyticsLLMConfiguration.java      # Spring AI & Dual LLM setup
-│       │   │   ├── ConvlyticsLLMSecurityConfiguration.java# Spring Security filter chain
-│       │   │   ├── ConvlyticsLLMUserConfig.java          # User details configuration
-│       │   │   └── RedisChatMemoryRepository.java        # Redis persistent chat memory
-│       │   ├── Controller/
-│       │   │   └── ConvolyticsLLMController.java         # REST API endpoints
-│       │   ├── Services/
-│       │   │   ├── ConvlyticsLLMService.java             # Core business & workflow service
-│       │   │   ├── DeepgramSTT.java                      # Speech-to-Text service
-│       │   │   └── DeepgramTTS.java                      # Text-to-Speech service
-│       │   └── ConvlyticsLlmApplication.java             # Main application
-│       └── resources/
-│           ├── Preprompt                                 # System prompt for interview conversation
-│           ├── FeedbackPreprompt                         # System prompt for performance feedback
-│           ├── application.properties                     # Configuration properties
-│           └── static/
-│               ├── index.html                            # Landing page
-│               ├── Conversations.html                     # AI Interview interface
-│               └── Analysis.html                          # Analytics dashboard
-├── pom.xml                                               # Maven dependencies
-└── README.md
-```
-
----
-
 ## 🔌 API Endpoints
 
 ### Conversation Endpoints
@@ -288,32 +314,6 @@ Convlytics-LLM/
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `GET` | `/api/files/clear` | Clear session data and reset |
-
----
-
-## 🧠 How It Works
-
-### Conversation Flow
-
-```mermaid
-graph LR
-    A[User speaks] --> B[Deepgram STT]
-    B --> C[Extract text + confidence scores]
-    C --> D[LLM processes conversation]
-    D --> E[Generate response]
-    E --> F[Deepgram TTS]
-    F --> G[Play audio to user]
-    C --> H[Store word confidence data]
-```
-
-### Pronunciation Analysis
-
-1. **Real-time Scoring**: Each spoken word receives a confidence score (0.0 - 1.0)
-2. **Categorization**:
-   - **Low (< 0.6)**: Needs significant improvement
-   - **Medium (0.6 - 0.8)**: Almost there, minor improvements needed
-   - **High (> 0.8)**: Excellent pronunciation
-3. **Overall Score**: Calculated as percentage of well-pronounced words
 
 ---
 
