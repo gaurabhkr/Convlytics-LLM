@@ -15,11 +15,12 @@ public class ConvlyticsLLMSecurityConfiguration {
 		http
 		.csrf(csrf -> csrf.disable())
 		.authorizeHttpRequests(auth->auth
-				.requestMatchers("/login","/error","/", "/index.html", "/css/**", "/js/**").permitAll()
+				.requestMatchers("/login.html","/error","/", "/index.html", "/css/**", "/js/**").permitAll()
 				.anyRequest().authenticated())
 		.formLogin(form->form
+				.loginPage("/login.html")
 				.loginProcessingUrl("/login")
-				.defaultSuccessUrl("/api")
+				.defaultSuccessUrl("/",true)
 				.permitAll())
 		.logout(logout->logout
 				.logoutUrl("/logout")

@@ -191,7 +191,7 @@
 
     <!-- RIGHT form panel -->
     <div class="form-panel">
-        <div class="form-logo">LLM Meta Agent</div>
+        <div class="form-logo">Convlytics-LLM</div>
 
         <div class="form-content">
             <h1>Welcome Back!</h1>
@@ -203,7 +203,7 @@
 
             <div id="errorMsg">Incorrect username or password. Please check and try again</div>
 
-            <form action="/api/login" method="POST">
+            <form action="/login" method="POST">
                 <div class="field">
                     <input type="text" id="username" name="username"
                            placeholder="Username" required autofocus>
@@ -222,7 +222,7 @@
     </div>
 
     <script>
-        if (window.location.search.includes("error=true")) {
+        if (window.location.search.includes("error")) {
             document.getElementById("errorMsg").style.display = "block";
         }
     </script>
