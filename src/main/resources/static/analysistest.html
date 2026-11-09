@@ -247,8 +247,90 @@
             transform: translateY(-2px);
         }
 
+        .nav-burger {
+            display: none;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface-strong);
+            color: var(--text);
+            font-size: 15px;
+            cursor: pointer;
+            transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .nav-burger:hover {
+            color: var(--accent-bright);
+            border-color: var(--accent-border);
+            background: var(--accent-soft);
+        }
+
+        .nav-menu {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            z-index: 49;
+            min-width: 240px;
+            padding: 8px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 14px 44px var(--nav-shadow), inset 0 1px 0 var(--highlight);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+        }
+
+        .nav-menu.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .nav-menu a:hover {
+            color: var(--text);
+            background: var(--surface-strong);
+        }
+
+        .nav-menu a.active {
+            color: var(--accent-bright);
+            background: var(--accent-soft);
+        }
+
         @media (max-width: 600px) {
             .nav-links {
+                display: none;
+            }
+            .nav-burger {
+                display: grid;
+            }
+        }
+
+        @media (min-width: 601px) {
+            .nav-menu {
                 display: none;
             }
         }
@@ -1247,9 +1329,18 @@
             <a href="Conversations.html" class="nav-link">AI Interview</a>
             <a href="analysistest.html" class="nav-link active">Analysis</a>
         </div>
+        <button class="nav-burger" id="navBurger" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+        </button>
         <a href="https://github.com/gaurabhkr/Convlytics-LLM" class="nav-social" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
             <i class="fab fa-github"></i>
         </a>
+        <div class="nav-menu" id="navMenu">
+            <a href="indextest.html" class="nav-link">Home</a>
+            <a href="Conversations.html" class="nav-link">AI Interview</a>
+            <a href="analysistest.html" class="nav-link active">Analysis</a>
+            <a href="https://github.com/gaurabhkr/Convlytics-LLM" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
     </nav>
 
     <main class="wrap">
@@ -1673,6 +1764,27 @@
             els.forEach(el => observer.observe(el));
         }
 
+        // ---------- Mobile nav menu (hamburger) ----------
+        function initNavMenu() {
+            const burger = $('navBurger');
+            const menu = $('navMenu');
+            if (!burger || !menu) return;
+            const setOpen = open => {
+                burger.setAttribute('aria-expanded', String(open));
+                menu.classList.toggle('open', open);
+            };
+            burger.addEventListener('click', e => {
+                e.stopPropagation();
+                setOpen(burger.getAttribute('aria-expanded') !== 'true');
+            });
+            document.addEventListener('click', e => {
+                if (!menu.contains(e.target) && !burger.contains(e.target)) setOpen(false);
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') setOpen(false);
+            });
+        }
+
         // ---------- Empty-state switch (top-right) ----------
         function applyEmptyState(empty) {
             const btn = $('emptySwitch');
@@ -1855,6 +1967,7 @@
             initCountUpScrollReplays();
             ['statScore', 'statLow', 'statMid', 'donutTotalText', 'legendLowValue', 'legendWarnValue', 'legendOkValue']
                 .forEach(countUp);
+            initNavMenu();
             initEmptySwitch();
             initNewChat();
             renderRankChart();
