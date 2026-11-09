@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to Convlytics, practice AI-powered voice interviews with real-time pronunciation and fluency feedback.">
+    <title>Sign In | Convlytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <!-- Fonts: Fixedsys 62 (brand), Bebas Neue (buttons), Nunito (body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Intro loader cycle fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Alkatra&family=Anton&family=Jost:ital,wght@1,600&family=Lexend:wght@700&family=Nova+Oval&family=Oswald:wght@500&family=PT+Serif:wght@700&family=Poppins:wght@400;600;700;900&family=Titillium+Web&display=swap" rel="stylesheet">
+
+    <style>
+        /* Hallmark · v2.0.0 — Convlytics-LLM sign-in page (logintest.html) */
+        /* critique: umber/stone accents on dark silk; Fixedsys brand / Bebas controls / Nunito body; one idea per screen: sign in */
+        /* waive: 28b background-video poster n/a (silk webm full-page bg repeats the indextest pattern) · 29 glass panels/pills (form card, home hover button, brand chip) follow the project's documented glass convention · 67 intro-bar word set caps as display voice on the loader reveal · 26b no disabled states on this single-purpose form (no control ever disables) */
+
+        :root {
+            --bg: #08080d;
+            --surface: rgba(255, 255, 255, 0.028);
+            --surface-strong: rgba(255, 255, 255, 0.055);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --text: #eceaf2;
+            --muted: rgba(237, 235, 245, 0.58);
+
+            --accent: #a5957f;
+            --accent-deep: #75685c;
+            --accent-deeper: #63574d;
+            --accent-bright: #c4b6a0;
+            --accent-soft: rgba(165, 149, 127, 0.14);
+            --accent-border: rgba(165, 149, 127, 0.32);
+            --accent-ring: rgba(165, 149, 127, 0.28);
+            --accent-shadow: rgba(165, 149, 127, 0.44);
+            --accent-shadow-soft: rgba(165, 149, 127, 0.4);
+            --accent-shadow-hover: rgba(165, 149, 127, 0.5);
+            --accent-glow: rgba(165, 149, 127, 0.36);
+            --accent-glow-soft: rgba(165, 149, 127, 0.2);
+            --accent-glow-strong: rgba(165, 149, 127, 0.52);
+            --accent-glow-core: rgba(165, 149, 127, 0.58);
+            --accent-particle: rgba(165, 149, 127, 0.9);
+            --accent-band: rgba(165, 149, 127, 0.07);
+            --core-light: #cfc4b2;
+            --core-mid: #a5957f;
+            --core-deep: #5e564b;
+            --on-accent: #faf7f0;
+
+            --danger: #d9806b;
+            --danger-soft: rgba(217, 128, 107, 0.12);
+            --danger-border: rgba(217, 128, 107, 0.4);
+            --ok: #8ba390;
+            --accent-dot: rgba(196, 182, 160, 0.95);
+            --mask-ink: #000;
+
+            --nav-bg: rgba(8, 8, 13, 0.9);
+            --nav-shadow: rgba(0, 0, 0, 0.4);
+            --scrim-soft: rgba(8, 8, 13, 0.12);
+            --scrim-mid: rgba(8, 8, 13, 0.3);
+            --sheen: rgba(232, 235, 240, 0.45);
+            --highlight: rgba(255, 255, 255, 0.07);
+            --highlight-strong: rgba(255, 255, 255, 0.12);
+
+            --font-body: 'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-btn: 'Bebas Neue', 'Nunito', sans-serif;
+            --font-brand: 'Fixedsys62', 'Fixedsys', monospace;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --maxw: 1120px;
+
+            --intro-bg: #0a0a10;
+            --intro-text: #f2eff6;
+            --placeholder: rgba(237, 235, 245, 0.4);
+            --btn-sheen: rgba(255, 255, 255, 0.4);
+            --stroke-ink: #2a231c;
+            --card-shadow: rgba(0, 0, 0, 0.35);
+        }
+
+        @font-face {
+            font-family: 'Fixedsys62';
+            src: url('fonts/Fixedsys62.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            overflow-x: clip;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::selection {
+            background: var(--accent-soft);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent-bright);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        /* ---------- Full-page background ---------- */
+        .page-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .page-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.42;
+            filter: saturate(0.85) brightness(1);
+        }
+
+        .page-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, var(--scrim-soft) 0%, var(--scrim-mid) 55%, var(--bg) 100%);
+            opacity: 0.45;
+        }
+
+        /* ---------- Home button (hover-reveal, top-centre) ---------- */
+        .home-hover {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            translate: -50% 0;
+            z-index: 50;
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--surface-strong);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--muted);
+            text-decoration: none;
+            box-shadow: inset 0 1px 0 var(--highlight);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .home-hover.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .home-hover i {
+            font-size: 17px;
+        }
+
+        .home-hover:hover {
+            color: var(--accent-bright);
+            background: var(--accent-soft);
+        }
+
+        /* ---------- Split layout ---------- */
+        .login-wrap {
+            position: relative;
+            z-index: 1;
+            width: min(var(--maxw) + 160px, 100% - 48px);
+            margin-inline: auto;
+            flex: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            align-items: center;
+            gap: clamp(28px, 4vw, 56px);
+            padding: 88px 0 72px;
+        }
+
+        .login-wrap > * {
+            min-width: 0;
+        }
+
+        /* ---------- LEFT: brand panel ---------- */
+        .brand-panel {
+            position: relative;
+        }
+
+        .brand-title {
+            font-family: var(--font-brand);
+            font-size: clamp(44px, 6vw, 76px);
+            line-height: 0.95;
+            letter-spacing: 0.02em;
+            color: var(--text);
+            text-shadow: 0 0 40px var(--accent-shadow);
+        }
+
+        .brand-tagline {
+            font-family: var(--font-brand);
+            font-weight: 700;
+            font-size: clamp(24px, 3vw, 40px);
+            line-height: 1.08;
+            letter-spacing: 0.01em;
+            margin-top: 16px;
+            color: var(--accent-bright);
+            overflow-wrap: break-word;
+        }
+
+        .brand-desc {
+            margin-top: 24px;
+            max-width: 44ch;
+            color: var(--muted);
+            font-size: 16.5px;
+            line-height: 1.65;
+        }
+
+        .brand-copyright {
+            margin-top: 48px;
+            font-size: 12.5px;
+            color: var(--muted);
+            opacity: 0.7;
+        }
+
+        /* decorative glow behind brand */
+        .brand-glow {
+            position: absolute;
+            top: -80px;
+            left: -120px;
+            width: 460px;
+            height: 460px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow-strong), transparent 65%);
+            filter: blur(48px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ---------- RIGHT: form card ---------- */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: clamp(28px, 4vw, 44px);
+            box-shadow: inset 0 1px 0 var(--highlight);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .form-heading {
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: clamp(26px, 3vw, 32px);
+            line-height: 1.15;
+            letter-spacing: 0.01em;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .form-sub {
+            font-size: 14.5px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .form-sub a {
+            color: var(--accent-bright);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        /* fields — underline style, theme-focused */
+        .field {
+            margin-bottom: 24px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px 4px;
+            border: none;
+            border-bottom: 1.5px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 15px;
+            transition: border-color 0.25s ease;
+        }
+
+        .field input:focus {
+            outline: none;
+            border-bottom-color: var(--accent-bright);
+            box-shadow: 0 10px 24px -14px var(--accent-glow-strong);
+        }
+
+        .field input::placeholder {
+            color: var(--placeholder);
+        }
+
+        /* error — warm danger tint from the umber/stone scale */
+        #errorMsg {
+            display: none;
+            color: var(--danger);
+            background: var(--danger-soft);
+            border: 1px solid var(--danger-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        #errorMsg::before {
+            content: "ⓘ ";
+        }
+
+        /* primary CTA — Bebas Neue, sheen sweep + press squish */
+        .login-btn {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px 28px;
+            border-radius: var(--radius-md);
+            background: var(--accent-deep);
+            color: var(--on-accent);
+            border: 1px solid transparent;
+            font-family: var(--font-btn);
+            font-weight: 400;
+            font-size: 18px;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow: 0 16px 36px var(--accent-shadow-soft);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+
+        .login-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -30%;
+            width: 30%;
+            background: linear-gradient(105deg, transparent, var(--btn-sheen), transparent);
+            transform: translateX(-120%) skewX(-20deg);
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .login-btn:hover {
+            background: var(--accent-deeper);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 44px var(--accent-shadow-hover);
+        }
+
+        .login-btn:hover::after {
+            transform: translateX(520%) skewX(-20deg);
+        }
+
+        .login-btn:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0;
+            background: linear-gradient(90deg, transparent, var(--accent-bright));
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .field input:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .form-foot {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .form-foot a {
+            color: var(--accent-bright);
+            font-weight: 600;
+        }
+
+        .form-trust {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .form-trust i {
+            color: var(--ok);
+        }
+
+        /* ---------- Desktop: full-bleed left, fits one viewport, scrolls if needed ---------- */
+        @media (min-width: 901px) {
+            .login-wrap {
+                width: 100%;
+                margin: 0;
+                min-height: 100svh;
+                padding: 40px clamp(48px, 10vw, 160px) 28px clamp(24px, 3.5vw, 56px);
+                gap: clamp(40px, 5vw, 80px);
+            }
+
+            .form-card {
+                width: min(460px, 100%);
+                justify-self: end;
+            }
+
+            .brand-title {
+                font-size: clamp(44px, 6vw, 76px);
+            }
+
+            .brand-tagline {
+                font-size: clamp(24px, 3vw, 40px);
+                margin-top: 16px;
+            }
+
+            .brand-desc {
+                margin-top: 24px;
+            }
+
+            .brand-ascii {
+                margin-top: 72px;
+            }
+
+            .brand-ascii pre {
+                font-size: 6.5px;
+            }
+
+            .brand-author {
+                margin-top: 28px;
+            }
+
+            .brand-panel {
+                align-self: stretch;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .brand-copyright {
+                margin-top: auto;
+                padding-bottom: 8px;
+            }
+        }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 900px) {
+            .login-wrap {
+                grid-template-columns: 1fr;
+                padding-top: 72px;
+                text-align: center;
+            }
+            .brand-desc {
+                margin-inline: auto;
+            }
+            .brand-glow {
+                left: 50%;
+                translate: -50% 0;
+            }
+            .form-card {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .login-wrap {
+                width: min(440px, 100% - 32px);
+                padding-top: 56px;
+                padding-bottom: 56px;
+            }
+        }
+
+        /* ---------- Intro loader ---------- */
+        .intro {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--intro-bg);
+            font-family: var(--font-body);
+            transform-origin: top;
+            pointer-events: auto;
+        }
+
+        .intro__text {
+            font-family: var(--font-btn);
+            font-size: clamp(40px, 8vw, 96px);
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: 0.2em;
+            text-indent: 0.2em;
+            color: var(--intro-text);
+        }
+
+        .intro__bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 32%;
+            background: linear-gradient(160deg, var(--accent) 0%, var(--accent-deep) 55%, var(--accent-deeper) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transform: scaleY(0);
+            transform-origin: bottom;
+        }
+
+        .intro__bar span {
+            font-family: var(--font-btn);
+            font-size: clamp(48px, 12vw, 160px);
+            line-height: 1;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--stroke-ink);
+            letter-spacing: 0.16em;
+            text-indent: 0.16em;
+            white-space: nowrap;
+        }
+
+        /* letter-split helpers for the title reveal */
+        .brand-title .word,
+        .brand-tagline .word {
+            display: inline-block;
+        }
+
+        .brand-title .ltr,
+        .brand-tagline .ltr {
+            display: inline-block;
+        }
+
+        /* ---------- ASCII friend ---------- */
+        .brand-ascii {
+            margin-top: 44px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .brand-ascii pre {
+            font-family: var(--font-brand);
+            font-size: 7px;
+            line-height: 1.03;
+            color: var(--accent-bright);
+            white-space: pre;
+            display: inline-block;
+            text-align: left;
+            user-select: none;
+            filter: drop-shadow(0 0 16px var(--accent-glow));
+            animation: ascii-float 6s ease-in-out infinite;
+        }
+
+        .blink-eye {
+            transition: opacity 0.12s ease;
+        }
+
+        .brand-author {
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .brand-author-inner {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 8px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .brand-author a {
+            color: var(--accent-bright);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .brand-author-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background: var(--accent-border);
+            transform-origin: left;
+        }
+
+        /* ---------- Cat at bottom-right, appears when scrolled to the end ---------- */
+        .cat {
+            position: fixed;
+            right: clamp(12px, 2vw, 28px);
+            bottom: -6px;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.4s ease;
+            animation: cat-peek 6s ease-in-out infinite;
+            -webkit-mask-image: linear-gradient(to top, transparent 0%, var(--mask-ink) 16%);
+            mask-image: linear-gradient(to top, transparent 0%, var(--mask-ink) 16%);
+        }
+
+        .cat.is-hidden {
+            opacity: 0;
+        }
+
+        .cat pre {
+            font-family: var(--font-brand);
+            font-size: clamp(3.5px, 0.45vw, 6px);
+            line-height: 1;
+            color: var(--accent-bright);
+            white-space: pre;
+            user-select: none;
+            filter: drop-shadow(0 0 14px var(--accent-glow));
+        }
+
+        .cat-eye {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent-bright);
+            box-shadow: 0 0 9px var(--accent-dot);
+            transition: opacity 0.12s ease;
+        }
+
+        .cat-eye.left {
+            top: 42%;
+            left: 37%;
+        }
+
+        .cat-eye.right {
+            top: 42%;
+            left: 60%;
+        }
+
+        /* ---------- Top watcher (peeks from the top edge, near the login form centre) ---------- */
+        .watcher-top {
+            position: fixed;
+            top: -6px;
+            right: clamp(80px, 13vw, 220px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.9;
+            transform: translate(0, 100%) scaleY(-1) scaleX(-1);
+            transform-origin: top center;
+            transition: opacity 0.4s ease;
+            animation: watcher-sway 5s ease-in-out infinite;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--mask-ink) 30%);
+            mask-image: linear-gradient(to bottom, transparent 0%, var(--mask-ink) 30%);
+        }
+
+        .watcher-top.is-hidden {
+            opacity: 0;
+        }
+
+        .watcher-top pre {
+            font-family: var(--font-brand);
+            font-size: clamp(3.5px, 0.45vw, 6px);
+            line-height: 1;
+            color: var(--accent-bright);
+            white-space: pre;
+            user-select: none;
+            filter: drop-shadow(0 0 12px var(--accent-glow));
+        }
+
+        .watcher-eye {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent-bright);
+            box-shadow: 0 0 9px var(--accent-dot);
+            transition: opacity 0.12s ease;
+        }
+
+        .watcher-eye.left {
+            top: 45%;
+            left: 38%;
+        }
+
+        .watcher-eye.right {
+            top: 45%;
+            left: 62%;
+        }
+
+        @keyframes watcher-sway {
+            0%, 100% { rotate: -2deg; }
+            50% { rotate: 2deg; }
+        }
+
+        @keyframes cat-peek {
+            0%, 100% { translate: 0 0; }
+            50% { translate: 0 -7px; }
+        }
+
+        @media (max-width: 600px) {
+            .cat,
+            .watcher-top { display: none; }
+        }
+
+        @keyframes ascii-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @media (max-width: 600px) {
+            .brand-ascii pre {
+                font-size: 5px;
+                line-height: 1.02;
+            }
+        }
+
+        /* ---------- Reduced motion ---------- */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001s !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Home button (appears when hovering the top-centre) -->
+    <a href="indextest.html" class="home-hover" aria-label="Go to home">
+        <i class="fas fa-house" aria-hidden="true"></i>
+    </a>
+
+    <!-- Intro loader (font cycle + red-bar wipe) -->
+    <div class="intro js-intro" aria-hidden="true">
+        <div class="intro__text">Convlytics</div>
+        <div class="intro__bar"><span>Practice</span></div>
+    </div>
+
+    <!-- Full-page video background -->
+    <div class="page-bg" aria-hidden="true">
+        <video class="page-video" autoplay muted loop playsinline preload="auto">
+            <source src="silk-bg.webm" type="video/webm">
+        </video>
+        <div class="page-scrim"></div>
+    </div>
+
+    <!-- Split layout -->
+    <div class="login-wrap">
+
+        <!-- LEFT brand panel -->
+        <div class="brand-panel js-brand">
+            <div class="brand-glow" aria-hidden="true"></div>
+
+            <h1 class="brand-title">Convlytics</h1>
+            <p class="brand-tagline">Sign in to your practice space</p>
+
+            <p class="brand-desc">
+                Resume your AI-powered interview practice. Get back to real-time pronunciation
+                feedback, fluency scoring, and LLM coaching, right where you left off.
+            </p>
+
+            <div class="brand-ascii" aria-hidden="true">
+<pre>                          #-::::........::::-%
+                         +-.:=*#%%%%%%%##%%%%%%#*+:.:=%
+                     *-.-*%%%%%%%%%%%%%*=%%%%%%%%%%%#+:.-#
+                  %:.=#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%+=#%+:.=
+                *::*%*+%%%%%%%%%%%%%*=*%%%%%%%%%=+%%%%%%%%%-.:%
+              #.:#%%%#*%%%##%%%%%%%%%%%%%%%%%%%%#%%%%%%%%%%%%=.:
+             -.*%%%%%%%%%%==%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*=*%-:*
+           %::#%+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%#%%%*:-
+           ::#%%+*%%%%%%%%%%%%**%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%:.%
+          ::%%%%%%%%%%%%%%%*=#%%#+*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%#::
+         #.+%%%%%%%%%%%%%%%%%%*-:=*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%::
+         =.#%%%%%%%%%%%%%%%%*-%%%%%-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%+.#
+         :.%%%%%%%%%%%%%%%%+-%%%%%%%%#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%.-
+         :.%%%%%%%%%%%%%%%%-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%:.
+         +.#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%:.
+         #.+%%%%%%%%%%%%%%%%%*:+++=:*%%%#----=========--%%%%%%%%%%%%#.=
+         #:=%%%%%%%%%%%%%%%#:*%%%%%%*:#%%%%==*%%%*-=#%%%%%%%%%%%%%%%=:#
+          -:%%%%%%%%%%%%%%%=%%%%%%%%%#:#%*:%%%%%%%%%:#%%%%%%%%%%%%%*.+
+           ::%%%%%%%%%%%%%==%%%%%%%%%%%-%-%%%%%%%%%%%:#%%%%%%%%%%%+.*
+           *.+%%%%%%%%%%%#:%%%%%%%%%%%%*.%%%%%%%%%%%%#*%%%%%%%%%#:.%
+            +.=%%%%%%%%%%**%%%%%%%%%%%%**%%%%%%%%%%%%#-%%%%%%%%=.:
+             *.:*%%%%%%#:++%%+++++++%%%%*=%##******##++:#%%%%=.:#
+               =..+%%%%#-:====-----::::::::.:::::::::.:+%%+-.-#
+                 *-..-*%%%:+@@@@%++@@@@:.%@@@++%@@@@@.*#:.:+
+                    %::.::-+@@@@%++@@@@..+@@@++%@@@@%:*.:
+                        =.%.@@@@@@@@@:....:@@@@@@@@@+:=.%
+                        +.#+:#@@@@@@::#%%*::@@@@@@@+:#--
+                        +.#%*:-%@@@::%%%%%#.:@@@@@-.##.-
+                        *.#%%%+-....+%%%%%%+..::.:*%%+.#
+                        #.#%%%%%%%..%%%%%%%%:.#%%%%%%:.
+                        #.#%%%%%%-.#%%%%%%%%#::%%%%%%.=
+                        #.#%%%%%*:-%%%%%%%%%%=.*%%%%*.#
+                        #.#%%%%%*:+%%%%%%%%%%%.:%%:::.#
+                       #-.:.:%%%:.%%%%%%%%%%%%=.*%*+::.:=#
+                   *:..:=++*#%%*.=%%%%%%%%%%%%#.-%%%%%%+=:.:*
+                  ::+%%%%%%#***-.#%%%%%%%%%%%%#:-#%%%%%%%%%*.:
+                 -:%%#+#+:-#%%%-:#%%%%%%%%%%%%#:-%=-:-*#=%%%%.+
+                %:=%%#:*%%%%%%#::#%%%%%%%%%%%%#-:#%%%%%%-%%%%.#
+                #:=%%#%%%#-:.....#%%%%%%%%%%%%%-....::+%#%%%::
+                 -.---:...-#   #.+%%%%%%%%%%%%#:=   %*:..--.:%
+                  %***%         :.%%%%%%%%%%%%-.        %**
+                                %:-%%%%%%%%%%-:#
+                                  :.-*####*:.-
+                                    =::..::#</pre>
+            </div>
+
+            <p class="brand-author">
+                <span class="brand-author-inner">
+                    Made by <a href="https://github.com/gaurabhkr" target="_blank" rel="noopener noreferrer">Gaurabh Kumar</a>
+                    <span class="brand-author-line" aria-hidden="true"></span>
+                </span>
+            </p>
+
+            <p class="brand-copyright">© 2025 Convlytics-LLM.</p>
+        </div>
+
+        <!-- RIGHT form card -->
+        <div class="form-card js-form">
+            <h2 class="form-heading">Welcome Back!</h2>
+            <p class="form-sub">
+                Don’t have an account? <a href="github.com/gaurabhkr">Contact Us</a>.
+                Account creation lands in our next update.
+            </p>
+
+            <div id="errorMsg">Incorrect username or password. Please check and try again.</div>
+
+            <form action="/login" method="POST" novalidate>
+                <div class="field">
+                    <input type="text" id="username" name="username"
+                           placeholder="Username" required autofocus>
+                </div>
+
+                <div class="field">
+                    <input type="password" id="password" name="password"
+                           placeholder="Password" required>
+                </div>
+
+                <button type="submit" class="login-btn js-login-btn">
+                    <span class="btn-fill" aria-hidden="true"></span>
+                    <span class="btn-label">Login Now</span>
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+
+            <p class="form-trust">
+                <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                Your sessions stay private.
+            </p>
+
+            <p class="form-foot">
+                Hey! I’m Gaurabh. I’d love your feedback on <a href="github.com/gaurabhkr">GitHub</a>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Top watcher at the top edge -->
+    <div class="watcher-top" aria-hidden="true">
+<pre>⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣧⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣶⣶⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⣿⣿⣿⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⣸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⣠⣤⣤⡀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣶⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀
+⢰⣿⢋⠈⣿⡀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
+⠀⠙⠛⠀⣿⡄⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠈⠛⠃⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢾⣿⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠁⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⣿⣿⣿⣿⠿⠿⠿⠿⠿⠟⢿⣿⡿⢿⣿⣿⣿⣿⣿⡟⠛⠛⠛⠛⢻⣿⠉⢹⣿⣿⣿⡃⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⢸⣿⡇⢸⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⢸⣿⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣦⡀⠀⠀⠀⠀⠈⠟⣡⣿⣿⣿⣿⣿⣿⣷⡄⠀⠀⠀⠸⠏⣠⣾⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⣿⣿⣿⣿⣿⣿⣶⣤⣤⣤⣴⣾⣿⣿⣿⣿⣶⣶⣿⣿⣿⣶⣤⣤⣤⣾⣿⣿⣿⣿⣿⣇⣀⣀⣀⣀⣀⣀⠀
+⠀⠀⠀⠀⠸⠟⠛⠛⠛⠛⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠉⠁⠀⠀⠀⠀⠁⠀
+⠀⠀⠀⠀⠀⠀⠀⣀⣠⣤⡶⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠓⠲⠶⠶⠶⠤⣤⣀⠀
+⠀⠀⠀⠀⠀⠛⠋⠉⠁⠀⠀⣠⣼⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣯⣄⣀⠀⠀⠀⠀⠀⠀⠈⠁
+⠀⠀⠀⠀⠀⠀⠀⣀⣤⡶⠛⠉⠀⠀⠀⠉⠛⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠟⠉⠀⠀⠀⠉⠙⠳⠶⣤⡀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠘⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠁⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+</pre>
+        <span class="watcher-eye left"></span>
+        <span class="watcher-eye right"></span>
+    </div>
+
+    <!-- Peeking cat at the bottom edge -->
+    <div class="cat" aria-hidden="true">
+<pre>⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⣤⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⣿⣿⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⣿⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⢀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠈⣿⣿⣿⣿⣿⣿⠟⠉⠀⠀⠀⠙⢿⣿⣿⣿⣿⣿⣿⣿⡿⠋⠀⠀⠙⢻⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⠃⠀⠀⠀⠀⣠⣄⠀⢻⣿⣿⣿⣿⣿⡿⠀⣠⣄⠀⠀⠀⢻⣿⣿⣏⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⣾⣿⣿⣿⣿⠀⠀⠀⠀⠰⣿⣿⠀⢸⣿⣿⣿⣿⣿⡇⠀⣿⣿⡇⠀⠀⢸⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣄⠀⠀⠀⠀⠙⠃⠀⣼⣿⣿⣿⣿⣿⣇⠀⠙⠛⠁⠀⠀⣼⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣷⣤⣄⣀⣠⣤⣾⣿⣿⣿⣿⣽⣿⣿⣦⣄⣀⣀⣤⣾⣿⣿⣿⣿⠃⠀⠀⢀⣀⠀⠀
+⠰⡶⠶⠶⠶⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠛⠉⠉⠙⠛⠋⠀
+⠀⠀⢀⣀⣠⣤⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠷⠶⠶⠶⢤⣤⣀⠀
+⠀⠛⠋⠉⠁⠀⣀⣴⡿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣤⣀⡀⠀⠀⠀⠀⠘⠃
+⠀⠀⢀⣤⡶⠟⠉⠁⠀⠀⠉⠛⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠟⠉⠀⠀⠀⠉⠙⠳⠶⣄⡀⠀⠀
+⠀⠀⠙⠁⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠁⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⣸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+</pre>
+        <span class="cat-eye left"></span>
+        <span class="cat-eye right"></span>
+    </div>
+
+    <script>
+        // Error display (kept from the original login.html behavior)
+        if (window.location.search.includes("error")) {
+            document.getElementById("errorMsg").style.display = "block";
+        }
+
+        // Guarantee background video loops
+        var loginVideo = document.querySelector('.page-video');
+        if (loginVideo) {
+            loginVideo.loop = true;
+            loginVideo.addEventListener('ended', function () {
+                loginVideo.currentTime = 0;
+                loginVideo.play().catch(function () {});
+            });
+        }
+
+        // ---- Intro loader + entrance motion (GSAP) — respects prefers-reduced-motion
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var intro = document.querySelector('.js-intro');
+
+        function splitLetters(el) {
+            if (!el || el.dataset.split) return;
+            el.dataset.split = '1';
+            var words = el.textContent.trim().split(/\s+/);
+            el.textContent = '';
+            words.forEach(function (word, wi) {
+                var w = document.createElement('span');
+                w.className = 'word';
+                for (var j = 0; j < word.length; j++) {
+                    var s = document.createElement('span');
+                    s.className = 'ltr';
+                    s.textContent = word[j];
+                    s.dataset.orig = word[j];
+                    w.appendChild(s);
+                }
+                el.appendChild(w);
+                if (wi < words.length - 1) el.appendChild(document.createTextNode('\u00A0'));
+            });
+        }
+
+        if (!reducedMotion && window.gsap) {
+            // split title + tagline into letters for the staggered reveal
+            var brandTitle = document.querySelector('.brand-title');
+            var brandTag = document.querySelector('.brand-tagline');
+            splitLetters(brandTitle);
+            splitLetters(brandTag);
+
+            var letters = document.querySelectorAll('.brand-title .ltr, .brand-tagline .ltr');
+            gsap.set(letters, { yPercent: 120, scale: -0.5, autoAlpha: 0 });
+
+            // Entrance for everything except the title (title gets its own letter reveal)
+            var tl = gsap.timeline();
+            tl.from('.js-brand .brand-desc', { y: 18, autoAlpha: 0, duration: 0.6 })
+              .from('.brand-ascii pre', { clipPath: 'inset(100% 0 0% 0)', autoAlpha: 0, duration: 0.85, ease: 'power3.out' }, '-=0.45')
+              .from('.brand-author', { y: 8, autoAlpha: 0, duration: 0.5 }, '-=0.3')
+              .fromTo('.brand-author-line', { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'power3.out' }, '-=0.35')
+              .from('.js-brand .brand-copyright', { autoAlpha: 0, duration: 0.4 }, '-=0.25')
+              .from('.js-form', { y: 28, autoAlpha: 0, duration: 0.7 }, '-=0.7');
+            tl.pause();
+
+            var afterLoad = function () {
+                tl.play();
+                gsap.to(letters, { duration: 1.4, yPercent: 10, scale: 1, autoAlpha: 1, ease: 'expo.inOut', stagger: 0.02 });
+            };
+
+            if (intro) {
+                var fonts = ['Anton', 'Jost', 'Alkatra', 'Nova Oval', 'Oswald', 'PT Serif', 'Lexend', 'Poppins', 'Titillium Web', 'Fixedsys62'];
+                var type = intro.querySelector('.intro__text');
+                var introTL = gsap.timeline({
+                    onComplete: function () {
+                        intro.style.display = 'none';
+                        afterLoad();
+                    }
+                });
+                fonts.forEach(function (f) { introTL.to(type, 0.1, { fontFamily: f }); });
+                introTL.to(intro, 1, { scaleY: 0, ease: 'expo.inOut' })
+                       .to('.js-intro .intro__bar', 1, { scaleY: 2, ease: 'expo.inOut' }, '-=1.25');
+            } else {
+                afterLoad();
+            }
+        } else if (intro) {
+            intro.style.display = 'none';
+        }
+
+        // ---- ASCII friend: wrap the symmetric big-eye runs for blinking ----
+        var asciiPre = document.querySelector('.brand-ascii pre');
+        if (asciiPre && !asciiPre.dataset.ready) {
+            asciiPre.dataset.ready = '1';
+            asciiPre.innerHTML = asciiPre.textContent.split('@@@@@@@@@').join('<span class="blink-eye">@@@@@@@@@</span>');
+        }
+        if (!reducedMotion && asciiPre) {
+            var eyes = asciiPre.querySelectorAll('.blink-eye');
+            function blinkEyes() {
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    eyes.forEach(function (e) { e.style.opacity = '0.12'; });
+                    setTimeout(function () { eyes.forEach(function (e) { e.style.opacity = '1'; }); }, 150);
+                }
+            }
+            if (eyes.length) setInterval(blinkEyes, 2800);
+        }
+
+        // ---- Watcher eyes blink ----
+        var catEyes = document.querySelectorAll('.cat-eye, .watcher-eye');
+        if (!reducedMotion && catEyes.length) {
+            setInterval(function () {
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    catEyes.forEach(function (e) { e.style.opacity = '0.08'; });
+                    setTimeout(function () { catEyes.forEach(function (e) { e.style.opacity = '1'; }); }, 150);
+                }
+            }, 2800);
+        }
+
+        // ---- Cat appears only at the end of the scroll ----
+        var catEl = document.querySelector('.cat');
+        if (catEl) {
+            var catUpdate = function () {
+                var doc = document.documentElement;
+                var maxScroll = doc.scrollHeight - window.innerHeight;
+                var atEnd = maxScroll <= 2 || window.scrollY >= maxScroll - 60;
+                catEl.classList.toggle('is-hidden', !atEnd);
+            };
+            catUpdate();
+            window.addEventListener('scroll', catUpdate, { passive: true });
+            window.addEventListener('resize', catUpdate);
+        }
+
+        // ---- Top watcher appears only near the top of the scroll ----
+        var watcherTop = document.querySelector('.watcher-top');
+        if (watcherTop) {
+            var watcherUpdate = function () {
+                watcherTop.classList.toggle('is-hidden', window.scrollY > 60);
+            };
+            watcherUpdate();
+            window.addEventListener('scroll', watcherUpdate, { passive: true });
+        }
+
+        // ---- Home button appears while hovering the top-centre zone ----
+        var homeHover = document.querySelector('.home-hover');
+        if (homeHover) {
+            var updateHomeHover = function (e) {
+                var nearTop = e.clientY <= 90;
+                var nearCenter = Math.abs(e.clientX - window.innerWidth / 2) <= 130;
+                homeHover.classList.toggle('is-visible', nearTop && nearCenter);
+            };
+            window.addEventListener('mousemove', updateHomeHover, { passive: true });
+            document.documentElement.addEventListener('mouseleave', function () {
+                homeHover.classList.remove('is-visible');
+            });
+        }
+
+        // ---- Brand title hover: letter shuffle/decode ----
+        var titleHover = document.querySelector('.brand-title');
+        var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?#$%&/*+';
+        function scrambleLetters(el) {
+            var letters = el.querySelectorAll('.ltr');
+            letters.forEach(function (s, i) {
+                var orig = s.dataset.orig;
+                var frames = 6 + (i % 5);
+                setTimeout(function () {
+                    var done = 0;
+                    (function step() {
+                        if (done >= frames) { s.textContent = orig; return; }
+                        s.textContent = GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+                        done++;
+                        setTimeout(step, 34);
+                    })();
+                }, i * 26);
+            });
+        }
+        if (titleHover && !reducedMotion && window.gsap) {
+            titleHover.addEventListener('mouseenter', function () {
+                gsap.to(titleHover, { y: -3, duration: 0.3 });
+                scrambleLetters(titleHover);
+            });
+            titleHover.addEventListener('mouseleave', function () {
+                gsap.to(titleHover, { y: 0, duration: 0.4 });
+                titleHover.querySelectorAll('.ltr').forEach(function (s) { s.textContent = s.dataset.orig; });
+            });
+        }
+
+        // ---- Fill-bar → success → real submit to Spring Security login ----
+        var loginForm = document.querySelector('.js-form form');
+        var loginBtn = document.querySelector('.js-login-btn');
+        if (loginForm && loginBtn) {
+            loginForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (loginBtn.dataset.done) return;
+                loginBtn.dataset.done = '1';
+
+                var icon = loginBtn.querySelector('i');
+                var label = loginBtn.querySelector('.btn-label');
+                var fill = loginBtn.querySelector('.btn-fill');
+
+                var finish = function () {
+                    icon.className = 'fas fa-check';
+                    label.textContent = 'Signed in';
+                    loginBtn.removeAttribute('aria-busy');
+                    loginBtn.setAttribute('aria-disabled', 'true');
+                    setTimeout(function () { loginForm.submit(); }, 300);
+                };
+
+                if (!reducedMotion && window.gsap) {
+                    var tl = gsap.timeline();
+                    tl.to(icon, { autoAlpha: 0, duration: 0.15 })
+                      .to(label, { autoAlpha: 0, duration: 0.15 })
+                      .add(function () {
+                          label.textContent = 'Authenticating…';
+                          loginBtn.setAttribute('aria-busy', 'true');
+                      })
+                      .to(label, { autoAlpha: 1, duration: 0.2 })
+                      .to(fill, { width: '100%', duration: 1, ease: 'power2.inOut' }, '-=0.15')
+                      .call(finish)
+                      .fromTo(loginBtn, { scale: 0.96 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' }, '-=0.2')
+                      .fromTo(icon, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 })
+                      .fromTo(label, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 });
+                } else {
+                    label.textContent = 'Authenticating…';
+                    loginBtn.setAttribute('aria-busy', 'true');
+                    setTimeout(finish, 800);
+                }
+            });
+        }
+
+        // (mock data removed — form now submits to the real Spring Security login)
+    </script>
+
+</body>
+</html>
