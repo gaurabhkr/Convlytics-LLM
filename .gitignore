@@ -31,4 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Test/experimental HTML pages (not application files) ###
+indextest.html
+analysistest.html
+logintest.html
+conversationtest.html
+
 AGENTS.md
