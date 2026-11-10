@@ -1358,6 +1358,66 @@
             padding: 20px 24px 32px;
         }
 
+        /* Logout nav-style button (shared with Analysis — matches nav-link styling, small icon) */
+        .logout-nav {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color var(--dur-short) ease, background-color var(--dur-short) ease;
+        }
+
+        .logout-nav i {
+            font-size: 14px;
+            line-height: 1;
+            transition: color var(--dur-short) ease, transform var(--dur-short) ease;
+        }
+
+        .logout-nav:hover {
+            background: var(--surface-strong);
+        }
+
+        .logout-nav:hover i {
+            color: var(--accent-bright);
+            transform: translateX(2px);
+        }
+
+        /* Custom delayed tooltip (appears ~300ms after hover) */
+        .logout-nav::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 50%;
+            translate: -50% 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--surface-strong);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            box-shadow: 0 8px 24px var(--nav-shadow);
+            transition: opacity 0.15s ease 0.3s, visibility 0.15s ease 0.3s;
+        }
+
+        .logout-nav:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
         @media (max-width: 640px) {
             .stage {
                 padding: 28px 16px 24px;
@@ -1456,6 +1516,9 @@
             <a href="Conversations.html" class="nav-link active">AI Interview</a>
             <a href="Analysis.html" class="nav-link">Analysis</a>
         </div>
+        <form method="post" action="/logout">
+            <button class="logout-nav" type="submit" aria-label="Log out" data-tooltip="Log out"><i class="fas fa-sign-out-alt"></i></button>
+        </form>
         <button class="nav-burger" id="navBurger" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
             <i class="fas fa-bars"></i>
         </button>

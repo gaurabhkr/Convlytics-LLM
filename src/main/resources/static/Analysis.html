@@ -380,7 +380,7 @@
             line-height: 1.6;
         }
 
-        /* ---------- Header actions (new session + empty-state switch) ---------- */
+        /* ---------- Header actions (new session) ---------- */
         .head-actions {
             position: absolute;
             top: 24px;
@@ -424,58 +424,6 @@
 
         .ghost-btn:active {
             transform: translateY(0);
-        }
-
-        .empty-switch {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            background: var(--surface-strong);
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            color: var(--muted);
-            font-family: var(--font-body);
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
-        }
-
-        .empty-switch:hover {
-            color: var(--text);
-            border-color: var(--accent-border);
-            background: var(--accent-soft);
-        }
-
-        .empty-switch .switch-track {
-            width: 34px;
-            height: 18px;
-            border-radius: 999px;
-            background: var(--border);
-            position: relative;
-            flex: 0 0 auto;
-            transition: background-color 0.25s ease;
-        }
-
-        .empty-switch .switch-thumb {
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: var(--text);
-            transition: transform 0.25s ease, background-color 0.25s ease;
-        }
-
-        .empty-switch[aria-pressed="true"] .switch-track {
-            background: var(--accent-deep);
-        }
-
-        .empty-switch[aria-pressed="true"] .switch-thumb {
-            transform: translateX(16px);
-            background: var(--on-accent);
         }
 
         @media (max-width: 600px) {
@@ -1246,6 +1194,66 @@
             text-align: center;
         }
 
+        /* Logout nav-style button (shared with Conversations — matches nav-link styling, small icon) */
+        .logout-nav {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .logout-nav i {
+            font-size: 14px;
+            line-height: 1;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+
+        .logout-nav:hover {
+            background: var(--surface-strong);
+        }
+
+        .logout-nav:hover i {
+            color: var(--accent-bright);
+            transform: translateX(2px);
+        }
+
+        /* Custom delayed tooltip (appears ~300ms after hover) */
+        .logout-nav::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 50%;
+            translate: -50% 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--surface-strong);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            box-shadow: 0 8px 24px var(--nav-shadow);
+            transition: opacity 0.15s ease 0.3s, visibility 0.15s ease 0.3s;
+        }
+
+        .logout-nav:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
         .footer-brand {
             font-family: var(--font-brand);
             font-size: 20px;
@@ -1335,6 +1343,9 @@
             <a href="Conversations.html" class="nav-link">AI Interview</a>
             <a href="Analysis.html" class="nav-link active">Analysis</a>
         </div>
+        <form method="post" action="/logout">
+            <button class="logout-nav" type="submit" aria-label="Log out" data-tooltip="Log out"><i class="fas fa-sign-out-alt"></i></button>
+        </form>
         <button class="nav-burger" id="navBurger" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
             <i class="fas fa-bars"></i>
         </button>
@@ -1357,10 +1368,6 @@
             <p class="page-sub">Session results and AI feedback, rendered in the warm umber/stone theme.</p>
             <div class="head-actions">
                 <button class="ghost-btn" id="newChatBtn" type="button"><i class="fas fa-rotate"></i> New session</button>
-                <button class="empty-switch" id="emptySwitch" type="button" aria-pressed="false" aria-label="Toggle empty state">
-                    <span class="switch-track"><span class="switch-thumb"></span></span>
-                    <span class="empty-switch-label">With data</span>
-                </button>
             </div>
         </header>
 
@@ -1791,22 +1798,9 @@
             });
         }
 
-        // ---------- Empty-state switch (top-right) ----------
+        // ---------- Empty (no-data) state ----------
         function applyEmptyState(empty) {
-            const btn = $('emptySwitch');
-            const label = document.querySelector('.empty-switch-label');
             document.body.classList.toggle('is-empty', empty);
-            if (btn) btn.setAttribute('aria-pressed', String(empty));
-            if (label) label.textContent = empty ? 'Empty' : 'With data';
-        }
-
-        function initEmptySwitch() {
-            const btn = $('emptySwitch');
-            if (!btn) return;
-            btn.addEventListener('click', () => {
-                const empty = btn.getAttribute('aria-pressed') === 'true';
-                applyEmptyState(!empty);
-            });
         }
 
         // ---------- New session (reset) ----------
@@ -1974,7 +1968,6 @@
             ['statScore', 'statLow', 'statMid', 'donutTotalText', 'legendLowValue', 'legendWarnValue', 'legendOkValue']
                 .forEach(countUp);
             initNavMenu();
-            initEmptySwitch();
             initNewChat();
             renderRankChart();
             initLegendInteractions();
