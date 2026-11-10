@@ -1,1960 +1,1171 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Convlytics: practice real-time voice interviews with an LLM-powered AI coach. Get instant feedback on pronunciation, fluency, and communication skills.">
-    <title>Convlytics: AI Interview &amp; Pronunciation Coach</title>
-
+    <title>Convlytics-LLM | AI-Powered Interview & Pronunciation Coach</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- GSAP + Lenis -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
-
-    <!-- Fonts: Fixedsys 62 (brand), Bebas Neue (buttons), Nunito (body) -->
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-
-    <script>
-        // Reload always starts at the top so the entrance animations play
-        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-        window.scrollTo(0, 0);
-    </script>
-
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <style>
-        /* Hallmark · v2.0.0 — Convlytics-LLM main page (indextest.html) */
-        /* critique: umber/stone accents on the dark silk — warm, grounded, monochrome-ish; Bebas Neue on controls / Nunito body / Fixedsys brand; restraint over decoration */
-        /* waive: 19-cliche + 54-eyebrow×3 + 46a-metric are verbatim user copy carried over from index.html and kept per request; 29 glass nav/chips follow the project's documented glass-navbar convention; 28b hero video has no poster (no poster asset; autoplay muted loop — the dark overlay covers initial paint) */
-
-        :root {
-            --bg: #08080d;
-            --surface: rgba(255, 255, 255, 0.028);
-            --surface-strong: rgba(255, 255, 255, 0.055);
-            --border: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(255, 255, 255, 0.18);
-            --text: #eceaf2;
-            --muted: rgba(237, 235, 245, 0.58);
-
-            --accent: #a5957f;
-            --accent-deep: #75685c;
-            --accent-deeper: #63574d;
-            --accent-bright: #c4b6a0;
-            --accent-soft: rgba(165, 149, 127, 0.14);
-            --accent-border: rgba(165, 149, 127, 0.32);
-            --accent-ring: rgba(165, 149, 127, 0.28);
-            --accent-shadow: rgba(165, 149, 127, 0.44);
-            --accent-shadow-soft: rgba(165, 149, 127, 0.4);
-            --accent-shadow-hover: rgba(165, 149, 127, 0.5);
-            --accent-glow: rgba(165, 149, 127, 0.36);
-            --accent-glow-soft: rgba(165, 149, 127, 0.2);
-            --accent-glow-strong: rgba(165, 149, 127, 0.52);
-            --accent-glow-core: rgba(165, 149, 127, 0.58);
-            --accent-particle: rgba(165, 149, 127, 0.9);
-            --accent-dot: rgba(196, 182, 160, 0.95);
-            --accent-band: rgba(165, 149, 127, 0.07);
-            --core-light: #cfc4b2;
-            --core-mid: #a5957f;
-            --core-deep: #5e564b;
-            --on-accent: #faf7f0;
-
-            --ok: #8ba390;
-            --warn: #a97b52;
-
-            --nav-bg: rgba(8, 8, 13, 0.9);
-            --nav-shadow: rgba(0, 0, 0, 0.4);
-            --grid-line: rgba(255, 255, 255, 0.025);
-            --particle-bg: rgba(232, 235, 240, 0.6);
-            --mouse-line: rgba(255, 255, 255, 0.2);
-            --wheel-bg: rgba(255, 255, 255, 0.5);
-            --sheen: rgba(232, 235, 240, 0.45);
-            --highlight: rgba(255, 255, 255, 0.07);
-            --highlight-strong: rgba(255, 255, 255, 0.12);
-
-            --overlay-a: rgba(8, 8, 13, 0.74);
-            --overlay-b: rgba(8, 8, 13, 0.5);
-            --hero-scrim-a: rgba(8, 8, 13, 0.34);
-            --hero-scrim-b: rgba(8, 8, 13, 0.2);
-            --scrim-soft: rgba(8, 8, 13, 0.12);
-            --scrim-mid: rgba(8, 8, 13, 0.3);
-            --seam-glow: rgba(255, 255, 255, 0.035);
-
-            --font-body: 'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif;
-            --font-display: 'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif;
-            --font-btn: 'Bebas Neue', 'Nunito', sans-serif;
-            --font-brand: 'Fixedsys62', 'Fixedsys', monospace;
-            --radius-lg: 20px;
-            --radius-md: 14px;
-            --maxw: 1120px;
-        }
-
-        @font-face {
-            font-family: 'Fixedsys62';
-            src: url('fonts/Fixedsys62.woff') format('woff');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        html,
-        body {
-            overflow-x: clip;
-        }
-
-        html.lenis,
-        html.lenis body {
-            height: auto;
-        }
-
-        .lenis.lenis-smooth {
-            scroll-behavior: auto !important;
-        }
-
-        .lenis.lenis-stopped {
-            overflow: hidden;
+        html {
+            overflow-x: hidden;
         }
 
         body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: var(--font-body);
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
+            font-family: 'Inter', sans-serif;
+            background: #050508;
+            color: #e2e8f0;
+            overflow-x: hidden;
         }
 
-        ::selection {
-            background: var(--accent-soft);
+        .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        :focus-visible {
-            outline: 2px solid var(--accent-bright);
-            outline-offset: 3px;
-            border-radius: 6px;
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
         }
 
-        .wrap {
-            width: min(var(--maxw), 100% - 48px);
-            margin-inline: auto;
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
         }
 
-        .shuffle-word {
-            display: inline-block;
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.4);
+            border-radius: 4px;
         }
 
-        .shuffle-char {
-            display: inline-block;
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.6);
         }
 
-        /* ---------- Nav ---------- */
-        .nav {
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #fff 0%, #a78bfa 50%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-text-purple {
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-text-blue {
+            background: linear-gradient(135deg, #60a5fa 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Background Effects */
+        .hero-gradient {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 92, 246, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 30% at 20% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .grid-pattern {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 50% at 50% 0%, black 40%, transparent 100%);
+            pointer-events: none;
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            25% {
+                transform: translate(30px, -30px) scale(1.05);
+            }
+
+            50% {
+                transform: translate(-20px, 20px) scale(0.95);
+            }
+
+            75% {
+                transform: translate(-30px, -20px) scale(1.02);
+            }
+        }
+
+        /* Navigation */
+        .nav-blur {
+            background: rgba(5, 5, 8, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Glassmorphism Navbar */
+        .glass-navbar {
             position: fixed;
-            top: 16px;
+            top: 20px;
             left: 50%;
-            translate: -50% 0;
+            transform: translateX(-50%);
             z-index: 50;
             display: flex;
             align-items: center;
-            gap: 12px;
-            max-width: calc(100vw - 24px);
-            padding: 12px 16px;
-            background: var(--nav-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            box-shadow: 0 14px 44px var(--nav-shadow), inset 0 1px 0 var(--highlight);
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 0 80px rgba(139, 92, 246, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        @media (min-width: 640px) {
+            .glass-navbar {
+                gap: 12px;
+                padding: 10px 16px;
+                border-radius: 24px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .glass-navbar {
+                gap: 16px;
+                padding: 12px 20px;
+            }
         }
 
         .nav-logo {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding-right: 16px;
-            border-right: 1px solid var(--border);
+            gap: 10px;
+            padding-right: 12px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
             text-decoration: none;
+            transition: all 0.3s ease;
         }
 
-        .brand {
-            font-family: var(--font-brand);
-            font-size: 18px;
-            letter-spacing: 0.04em;
-            color: var(--text);
-            line-height: 1;
+        @media (min-width: 640px) {
+            .nav-logo {
+                padding-right: 16px;
+            }
         }
 
-        .brand-sub {
+        .nav-logo:hover {
+            opacity: 0.8;
+        }
+
+        .nav-logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        @media (min-width: 640px) {
+            .nav-logo-icon {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        .nav-logo:hover .nav-logo-icon {
+            transform: rotate(-5deg) scale(1.05);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .nav-logo-text {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .nav-logo-text {
+                display: flex;
+                flex-direction: column;
+                line-height: 1.2;
+            }
+        }
+
+        .nav-logo-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+            color: white;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-logo-subtitle {
             font-size: 9px;
             font-weight: 600;
-            color: var(--accent-bright);
-            margin-top: 4px;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 2px;
+            gap: 4px;
+        }
+
+        @media (min-width: 640px) {
+            .nav-links {
+                gap: 6px;
+            }
         }
 
         .nav-link {
-            font-size: 13px;
+            position: relative;
+            color: rgba(255, 255, 255, 0.6);
             font-weight: 500;
-            color: var(--muted);
+            font-size: 12px;
             padding: 8px 12px;
-            border-radius: 999px;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             text-decoration: none;
             white-space: nowrap;
-            transition: color 0.25s ease, background-color 0.25s ease;
+        }
+
+        @media (min-width: 640px) {
+            .nav-link {
+                font-size: 13px;
+                padding: 10px 16px;
+                border-radius: 14px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .nav-link {
+                font-size: 14px;
+                padding: 10px 20px;
+            }
         }
 
         .nav-link:hover {
-            color: var(--text);
-            background: var(--surface-strong);
-        }
-
-        .nav-link:active {
-            color: var(--text);
-            background: var(--surface-strong);
+            color: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.08);
         }
 
         .nav-link.active {
-            color: var(--accent-bright);
-            background: var(--accent-soft);
+            color: white;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(59, 130, 246, 0.3) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow:
+                0 4px 15px rgba(139, 92, 246, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
 
-        .nav-social {
-            display: grid;
-            place-items: center;
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        /* GitHub Link */
+        .github-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 36px;
             height: 36px;
+            margin-left: 8px;
             padding-left: 12px;
-            border-left: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 17px;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+            transition: all 0.3s ease;
             text-decoration: none;
-            transition: color 0.25s ease, transform 0.25s ease;
         }
 
-        .nav-social:hover {
-            color: var(--accent-bright);
-            transform: translateY(-2px);
-        }
-
-        .nav-social:active {
-            transform: translateY(0);
-        }
-
-        /* Mobile-only hamburger + anchored dropdown */
-        .nav-menu-btn {
-            display: none;
-            place-items: center;
-            width: 36px;
-            height: 36px;
-            padding-left: 12px;
-            border-left: 1px solid var(--border);
-            background: none;
-            color: var(--muted);
-            font-size: 17px;
-            cursor: pointer;
-            transition: color 0.25s ease;
-        }
-
-        .nav-menu-btn:hover {
-            color: var(--accent-bright);
-        }
-
-        .nav-dropdown {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            min-width: 200px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            padding: 8px;
-            background: var(--nav-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            box-shadow: 0 14px 44px var(--nav-shadow), inset 0 1px 0 var(--highlight);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-6px);
-            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-            z-index: 40;
-        }
-
-        .nav-dropdown.open {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        @media (max-width: 600px) {
-            .nav-links {
-                display: none;
-            }
-            .nav-menu-btn {
-                display: grid;
+        @media (min-width: 640px) {
+            .github-link {
+                width: 40px;
+                height: 40px;
+                margin-left: 12px;
+                padding-left: 16px;
+                font-size: 20px;
             }
         }
 
-        /* ---------- Brand shuffle ---------- */
-        .fixedsys-title {
-            display: inline-block;
-            will-change: transform;
+        .github-link:hover {
+            color: white;
+            transform: scale(1.1) rotate(5deg);
         }
 
-        .fixedsys-title.is-shuffling {
-            animation: shuffle 0.9s ease-in-out;
+        .github-link:hover i {
+            filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.6));
         }
 
-        @keyframes shuffle {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            20% { transform: translate(-4px, 3px) rotate(-1.2deg); }
-            45% { transform: translate(5px, -4px) rotate(0.9deg); }
-            70% { transform: translate(-3px, -5px) rotate(1.6deg); }
-            100% { transform: translate(0, 0) rotate(0deg); }
-        }
-
-        /* ---------- Hero ---------- */
-        .hero {
+        /* Hero Button */
+        .hero-btn {
             position: relative;
-            min-height: 100svh;
-            display: flex;
-            align-items: center;
-            padding: 152px 0 88px;
-        }
-
-        .hero-bg {
-            position: absolute;
-            inset: 0;
-            overflow: hidden;
-            pointer-events: none;
-        }
-
-        .page-bg {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            overflow: hidden;
-            pointer-events: none;
-        }
-
-        .page-video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.42;
-            filter: saturate(0.85) brightness(1);
-            will-change: transform;
-        }
-
-        .page-scrim {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to bottom, var(--scrim-soft) 0%, var(--scrim-mid) 55%, var(--bg) 100%);
-            opacity: 0.45;
-        }
-
-        .hero-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to bottom, var(--hero-scrim-a) 0%, var(--hero-scrim-b) 45%, transparent 78%);
-        }
-
-        .hero-sheen {
-            position: absolute;
-            inset: -20%;
-            z-index: 2;
-            background: linear-gradient(115deg, transparent 38%, var(--sheen) 50%, transparent 62%);
-            mix-blend-mode: screen;
-            opacity: 0.16;
-            pointer-events: none;
-            animation: sheen 12s ease-in-out infinite;
-        }
-
-        @keyframes sheen {
-            0% { transform: translateX(-60%) skewX(-12deg); }
-            100% { transform: translateX(60%) skewX(-12deg); }
-        }
-
-        .hero-inner {
-            position: relative;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: clamp(32px, 5vw, 64px);
-            align-items: center;
-        }
-
-        .hero-inner > * {
-            min-width: 0;
-        }
-
-        .hero-badge {
-            display: inline-block;
-            padding: 8px 16px;
-            background: var(--accent-soft);
-            border: 1px solid var(--accent-border);
-            border-radius: 999px;
-            color: var(--accent-bright);
-            font-size: 13.5px;
-            font-weight: 600;
-            margin-bottom: 28px;
-        }
-
-        .hero-brand-wrap {
-            display: block;
-        }
-
-        .hero-brand {
-            font-family: var(--font-brand);
-            font-size: clamp(44px, 7vw, 84px);
-            line-height: 0.95;
-            letter-spacing: 0.02em;
-            color: var(--text);
-            text-shadow: 0 0 40px var(--accent-shadow);
-        }
-
-        .hero-title {
-            font-family: var(--font-brand);
-            font-weight: 700;
-            font-size: clamp(28px, 3.6vw, 50px);
-            line-height: 1.06;
-            letter-spacing: 0.01em;
-            margin-top: 12px;
-            overflow-wrap: break-word;
-            min-width: 0;
-        }
-
-        .hero-title .accent {
-            color: var(--accent-bright);
-        }
-
-        .hero-sub {
-            margin-top: 24px;
-            max-width: 46ch;
-            color: var(--muted);
-            font-size: 17px;
-            line-height: 1.65;
-        }
-
-        .btn-group {
-            display: flex;
-            flex-wrap: wrap;
-            column-gap: 16px;
-            row-gap: 12px;
-            margin-top: 36px;
-        }
-
-        .btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 12px;
-            padding: 16px 28px;
-            border-radius: var(--radius-md);
-            font-family: var(--font-btn);
-            font-weight: 400;
-            font-size: 17px;
-            letter-spacing: 0.04em;
-            text-decoration: none;
-            border: 1px solid transparent;
-            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
-        }
-
-        .btn-primary {
-            position: relative;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
             overflow: hidden;
-            background: var(--accent-deep);
-            color: var(--on-accent);
-            box-shadow: 0 16px 36px var(--accent-shadow-soft);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.3);
+            text-decoration: none;
         }
 
-        .btn-primary i {
+        .hero-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #a78bfa 0%, #818cf8 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(139, 92, 246, 0.4);
+        }
+
+        .hero-btn:hover::before {
+            opacity: 1;
+        }
+
+        .hero-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-btn i {
             position: relative;
             z-index: 1;
             transition: transform 0.3s ease;
         }
 
-        /* sheen sweep — a light streak crossing on hover */
-        .btn-primary::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: -30%;
-            width: 30%;
-            background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-            transform: translateX(-120%) skewX(-20deg);
-            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-            pointer-events: none;
-        }
-
-        .btn-primary:hover {
-            background: var(--accent-deeper);
-            transform: translateY(-2px);
-            box-shadow: 0 20px 44px var(--accent-shadow-hover);
-        }
-
-        .btn-primary:hover i {
+        .hero-btn:hover i {
             transform: translateX(4px);
         }
 
-        .btn-primary:hover::after {
-            transform: translateX(520%) skewX(-20deg);
+        /* Secondary Button */
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 28px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            font-weight: 500;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
         }
 
-        .btn-primary:active {
-            transform: translateY(0) scale(0.97);
-        }
-
-        .btn-secondary {
-            background: transparent;
-            border-color: var(--border);
-            color: var(--text);
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--border-hover);
-            background: var(--surface-strong);
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
             transform: translateY(-2px);
         }
 
-        .btn-secondary:active {
-            transform: translateY(0);
-        }
-
-        .trust {
-            display: flex;
-            flex-wrap: wrap;
-            column-gap: 24px;
-            row-gap: 12px;
-            margin-top: 56px;
-        }
-
-        .trust-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13.5px;
-            color: var(--muted);
-        }
-
-        .trust-item i.ok {
-            color: var(--ok);
-        }
-
-        .trust-item i.warn {
-            color: var(--warn);
-        }
-
-        .trust-item i.accent {
-            color: var(--accent-bright);
-        }
-
-        /* Sphere */
-        .hero-right {
-            display: flex;
-            justify-content: center;
-        }
-
-        .sphere {
+        /* Feature Cards */
+        .feature-card {
             position: relative;
-            width: min(360px, 32vw);
-            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 32px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
         }
 
-        .sphere-glow {
-            position: absolute;
-            inset: 8%;
-            border-radius: 50%;
-            background: radial-gradient(circle, var(--accent-glow-strong), transparent 65%);
-            filter: blur(28px);
-            animation: pulse 5s ease-in-out infinite;
+        @media (min-width: 768px) {
+            .feature-card {
+                padding: 40px;
+                text-align: center;
+                max-width: 100%;
+            }
         }
 
-        .sphere-core {
-            position: absolute;
-            inset: 22%;
-            border-radius: 50%;
-            background: radial-gradient(circle at 32% 30%, var(--core-light), var(--core-mid) 55%, var(--core-deep));
-            box-shadow: 0 0 60px var(--accent-glow-core);
-            animation: morph 9s ease-in-out infinite;
-        }
-
-        .sphere-ring {
+        .feature-card::before {
+            content: '';
             position: absolute;
             inset: 0;
-            border: 1px solid var(--accent-ring);
-            border-radius: 50%;
-            animation: spin 24s linear infinite;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
         }
 
-        .sphere-ring::after {
-            content: '';
-            position: absolute;
-            top: -6px;
-            left: 50%;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--accent-bright);
-            box-shadow: 0 0 16px var(--accent-dot);
+        .feature-card:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
         }
 
-        .particle {
-            position: absolute;
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--particle-bg);
-            box-shadow: 0 0 18px var(--accent-particle);
-            animation: float-particle 6s ease-in-out infinite;
+        .feature-card:hover::before {
+            opacity: 1;
         }
 
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); opacity: 0.6; }
-            50% { transform: scale(1.15); opacity: 1; }
-        }
-
-        @keyframes morph {
-            0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
-            25% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
-            50% { border-radius: 50% 60% 30% 60% / 30% 40% 70% 50%; }
-            75% { border-radius: 60% 40% 60% 30% / 70% 30% 50% 60%; }
-        }
-
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes float-particle {
-            0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
-            50% { transform: translateY(-20px) scale(1.3); opacity: 1; }
-        }
-
-        .chip {
-            position: absolute;
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 12px 16px;
-            background: var(--surface-strong);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            font-size: 13px;
-            color: var(--text);
-            box-shadow: inset 0 1px 0 var(--highlight);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            white-space: nowrap;
-        }
-
-        .chip i {
-            color: var(--accent-bright);
-        }
-
-        .chip.ok i {
-            color: var(--ok);
-        }
-
-        .scroll-cue {
-            position: absolute;
-            bottom: 32px;
-            left: 50%;
-            translate: -50% 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-            color: var(--muted);
-            font-size: 12.5px;
-        }
-
-        .scroll-cue .cue-line {
-            width: 2px;
-            height: 48px;
-            border-radius: 2px;
-            background: linear-gradient(to bottom, transparent, var(--muted) 40%, var(--text) 90%);
-            transform-origin: top center;
-            animation: cue-draw 1.8s ease-in-out infinite;
-        }
-
-        @keyframes cue-draw {
-            0% { transform: scaleY(0); opacity: 0; }
-            35% { transform: scaleY(0.6); opacity: 1; }
-            70% { transform: scaleY(1); opacity: 1; }
-            100% { transform: scaleY(1); opacity: 0; }
-        }
-
-        @media (max-width: 900px) {
-            .hero {
-                padding-top: 132px;
-            }
-            .hero-inner {
-                grid-template-columns: 1fr;
-                gap: 56px;
-                text-align: center;
-            }
-            .hero-sub {
-                margin-inline: auto;
-            }
-            .btn-group {
-                justify-content: center;
-            }
-            .trust {
-                justify-content: center;
-            }
-            .sphere {
-                width: 260px;
-            }
-        }
-
-        @media (max-height: 800px) {
-            .hero {
-                padding-top: 96px;
-                padding-bottom: 56px;
-            }
-            .hero-badge {
-                margin-bottom: 20px;
-            }
-            .hero-sub {
-                margin-top: 18px;
-                font-size: 16px;
-            }
-            .btn-group {
-                margin-top: 26px;
-            }
-            .btn {
-                padding: 14px 24px;
-                font-size: 16px;
-            }
-            .trust {
-                margin-top: 40px;
-            }
-            .sphere {
-                width: min(280px, 28vw);
-            }
-        }
-
-        @media (max-height: 700px) {
-            .hero {
-                padding-top: 84px;
-                padding-bottom: 48px;
-            }
-            .hero-sub {
-                font-size: 15px;
-                line-height: 1.5;
-            }
-            .hero-title {
-                font-size: clamp(26px, 3.2vw, 44px);
-            }
-            .hero-brand {
-                font-size: clamp(40px, 6.5vw, 72px);
-            }
-            .trust-item {
-                font-size: 12.5px;
-            }
-        }
-
-        @media (max-width: 1024px) {
-            .chip {
-                display: none;
-            }
-        }
-
-        /* ---------- Sections ---------- */
-        .section {
-            padding: 112px 0;
-        }
-
-        .section:last-of-type {
-            padding-bottom: 48px;
-        }
-
-        .section-head {
-            position: relative;
-            max-width: 640px;
-            margin-inline: auto;
-            text-align: center;
-            margin-bottom: 64px;
-        }
-
-        .section-head::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            translate: -50% -50%;
-            width: min(600px, 100%);
-            height: 240px;
-            border-radius: 50%;
-            background: radial-gradient(circle, var(--accent-glow-soft) 0%, transparent 70%);
-            filter: blur(18px);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .section-head > * {
+            justify-content: center;
+            margin: 0 auto 24px;
             position: relative;
             z-index: 1;
         }
 
-        .kicker {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--accent-bright);
-            margin-bottom: 16px;
+        @media (min-width: 768px) {
+            .feature-icon {
+                margin: 0 auto 24px;
+            }
         }
 
-        .section-title {
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: clamp(30px, 4vw, 46px);
-            line-height: 1.08;
-            letter-spacing: 0.01em;
-            overflow-wrap: break-word;
-            min-width: 0;
-        }
-
-        .section-title .accent {
-            color: var(--accent-bright);
-        }
-
-        .section-title .w {
-            display: inline-block;
-        }
-
-        .section-sub {
-            margin-top: 20px;
-            color: var(--muted);
-            font-size: 16.5px;
-            line-height: 1.6;
-        }
-
-        .cards {
+        /* Animated Sphere */
+        .hero-sphere {
             position: relative;
-            width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding: 16px clamp(16px, 4vw, 44px) 18px;
-            scrollbar-width: none;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto;
         }
 
-        .cards::-webkit-scrollbar {
+        @media (min-width: 640px) {
+            .hero-sphere {
+                width: 350px;
+                height: 350px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .hero-sphere {
+                width: 400px;
+                height: 400px;
+            }
+        }
+
+        .sphere-container {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sphere-glow {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(139, 92, 246, 0.1) 40%, transparent 70%);
+            filter: blur(40px);
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        .sphere-core {
+            position: relative;
+            width: 50%;
+            height: 50%;
+        }
+
+        .sphere-layer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            animation: morph 8s ease-in-out infinite;
+        }
+
+        .sphere-layer-1 {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.6) 0%, rgba(236, 72, 153, 0.6) 50%, rgba(59, 130, 246, 0.6) 100%);
+            animation: morph 8s ease-in-out infinite, rotate 20s linear infinite;
+            filter: blur(2px);
+        }
+
+        .sphere-layer-2 {
+            inset: 15%;
+            background: linear-gradient(225deg, rgba(168, 85, 247, 0.7) 0%, rgba(96, 165, 250, 0.7) 100%);
+            animation: morph 6s ease-in-out infinite reverse, rotate 15s linear infinite reverse;
+        }
+
+        .sphere-layer-3 {
+            inset: 30%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9) 0%, rgba(196, 181, 253, 0.8) 50%, rgba(139, 92, 246, 0.9) 100%);
+            box-shadow: 0 0 60px rgba(139, 92, 246, 0.5), inset 0 0 30px rgba(255, 255, 255, 0.3);
+            animation: pulse-core 3s ease-in-out infinite;
+        }
+
+        @keyframes morph {
+
+            0%,
+            100% {
+                border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            }
+
+            25% {
+                border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+            }
+
+            50% {
+                border-radius: 50% 60% 30% 60% / 30% 40% 70% 50%;
+            }
+
+            75% {
+                border-radius: 60% 40% 60% 30% / 70% 30% 50% 60%;
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse-core {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.8);
+            animation: float-particle 6s ease-in-out infinite;
+        }
+
+        @keyframes float-particle {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: translateY(-20px) scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        /* Process Step */
+        .process-step {
+            position: relative;
+            text-align: center;
+        }
+
+        .process-step::after {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: calc(50% + 40px);
+            width: calc(100% - 40px);
+            height: 2px;
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.5), rgba(139, 92, 246, 0.1));
             display: none;
         }
 
-        .cards-track {
-            display: flex;
-            width: max-content;
-            will-change: transform;
-        }
-
-        .card {
-            flex: 0 0 auto;
-            width: min(340px, 82vw);
-            margin-right: 20px;
-            scroll-snap-align: start;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 32px;
-            box-shadow: inset 0 1px 0 var(--highlight);
-            transition: transform 0.35s ease, border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent-border);
-            background: var(--surface-strong);
-            box-shadow: inset 0 1px 0 var(--highlight-strong);
-        }
-
-        .card-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            display: grid;
-            place-items: center;
-            background: var(--accent-soft);
-            color: var(--accent-bright);
-            font-size: 20px;
-            margin-bottom: 20px;
-        }
-
-        .card h3 {
-            font-family: var(--font-display);
-            font-weight: 600;
-            font-size: 21px;
-            letter-spacing: 0.01em;
-            margin-bottom: 12px;
-        }
-
-        .card p {
-            color: var(--muted);
-            font-size: 15px;
-            line-height: 1.6;
-        }
-
-        .seam {
-            height: 40px;
-            background: radial-gradient(ellipse 45% 100% at 50% 50%, var(--seam-glow) 0%, transparent 60%);
-            pointer-events: none;
-        }
-
-        .section-hiw {
-            background: linear-gradient(to bottom, transparent, var(--accent-band), transparent);
-        }
-
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 28px;
-        }
-
-        .step {
-            text-align: center;
-            padding: 0 12px;
-        }
-
-        .step-num {
-            width: 68px;
-            height: 68px;
-            margin-inline: auto;
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--accent-deep);
-            color: var(--on-accent);
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 26px;
-            font-variant-numeric: tabular-nums;
-            box-shadow: 0 12px 30px var(--accent-shadow);
-        }
-
-        .step h3 {
-            font-family: var(--font-display);
-            font-weight: 600;
-            font-size: 21px;
-            letter-spacing: 0.01em;
-            margin: 20px 0 12px;
-        }
-
-        .step p {
-            color: var(--muted);
-            font-size: 15px;
-            line-height: 1.6;
-            max-width: 34ch;
-            margin-inline: auto;
-        }
-
-        @media (max-width: 880px) {
-            .steps {
-                grid-template-columns: 1fr;
-                gap: 44px;
+        @media (min-width: 768px) {
+            .process-step::after {
+                display: block;
             }
         }
 
-        /* ---------- Example Feedback (Use Cases) ---------- */
-        .cases {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-            gap: 20px;
+        .process-step:last-child::after {
+            display: none;
         }
 
-        .case-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 28px;
-            box-shadow: inset 0 1px 0 var(--highlight);
-            transition: transform 0.35s ease, border-color 0.35s ease, background-color 0.35s ease;
-        }
-
-        .case-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent-border);
-            background: var(--surface-strong);
-        }
-
-        .case-card h3 {
-            font-family: var(--font-display);
-            font-weight: 600;
-            font-size: 21px;
-            letter-spacing: 0.01em;
-            margin: 16px 0 10px;
-        }
-
-        .case-card p {
-            color: var(--muted);
-            font-size: 15px;
-            line-height: 1.6;
-        }
-
-        .score-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            margin-top: 20px;
-            font-size: 13px;
-            color: var(--muted);
-        }
-
-        .score-value {
-            font-weight: 700;
-            color: var(--text);
-            font-family: var(--font-display);
-            font-size: 18px;
-        }
-
-        .score-bar {
-            height: 6px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            overflow: hidden;
-            margin-top: 8px;
-        }
-
-        .score-fill {
-            height: 100%;
-            width: 0;
-            border-radius: 999px;
-            background: linear-gradient(90deg, var(--core-mid), var(--accent-bright));
-        }
-
-        .score-tag {
-            display: inline-block;
-            margin-top: 10px;
-            font-size: 12.5px;
-            color: var(--accent-bright);
-        }
-
-        /* ---------- FAQ ---------- */
-        .faq {
-            max-width: 720px;
-            margin-inline: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .faq-item {
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            background: var(--surface);
-            box-shadow: inset 0 1px 0 var(--highlight);
-            transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .faq-item.open {
-            border-color: var(--accent-border);
-            background: var(--surface-strong);
-            box-shadow: inset 0 1px 0 var(--highlight-strong), 0 0 24px var(--accent-glow-soft);
-        }
-
-        .faq-q {
-            width: 100%;
+        .step-number {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 18px 20px;
-            background: none;
-            border: none;
-            color: var(--text);
-            font-family: var(--font-body);
-            font-weight: 600;
-            font-size: 16px;
-            text-align: left;
-            cursor: pointer;
-        }
-
-        .faq-chevron {
-            color: var(--muted);
-            transition: transform 0.35s ease, color 0.3s ease;
-            flex-shrink: 0;
-        }
-
-        .faq-item.open .faq-chevron {
-            transform: rotate(180deg);
-            color: var(--accent-bright);
-        }
-
-        .faq-a {
-            max-height: 0;
-            overflow: hidden;
-        }
-
-        .faq-a p {
-            padding: 0 20px 20px;
-            color: var(--muted);
-            font-size: 15px;
-            line-height: 1.65;
-        }
-
-        /* ---------- About ---------- */
-        .about-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 28px;
-            align-items: start;
-        }
-
-        .about-story {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 32px;
-            box-shadow: inset 0 1px 0 var(--highlight);
-        }
-
-        .about-story h3 {
-            font-family: var(--font-display);
-            font-weight: 600;
-            font-size: 22px;
-            letter-spacing: 0.01em;
-            margin-bottom: 14px;
-        }
-
-        .about-story p {
-            color: var(--muted);
-            font-size: 15.5px;
-            line-height: 1.7;
-            margin-bottom: 14px;
-        }
-
-        .about-story p:last-child {
-            margin-bottom: 0;
-        }
-
-        .about-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 28px;
-            text-align: center;
-            box-shadow: inset 0 1px 0 var(--highlight);
-        }
-
-        .about-avatar {
-            width: 72px;
-            height: 72px;
-            margin: 0 auto 16px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            background: var(--accent-soft);
-            color: var(--accent-bright);
-            font-size: 26px;
-        }
-
-        .about-card h4 {
-            font-family: var(--font-display);
-            font-weight: 600;
-            font-size: 19px;
-            letter-spacing: 0.01em;
-        }
-
-        .about-role {
-            color: var(--accent-bright);
-            font-size: 13px;
-            margin-top: 4px;
-            margin-bottom: 18px;
-        }
-
-        .about-socials {
-            display: flex;
             justify-content: center;
-            gap: 12px;
-            border-top: 1px solid var(--border);
-            padding-top: 18px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            margin: 0 auto 20px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
         }
 
-        .about-socials a {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            background: var(--surface-strong);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 16px;
-            text-decoration: none;
-            transition: transform 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-        }
-
-        .about-socials a:hover {
-            color: var(--accent-bright);
-            border-color: var(--accent-border);
-            transform: translateY(-2px);
-        }
-
-        @media (max-width: 820px) {
-            .about-grid {
-                grid-template-columns: 1fr;
+        @media (min-width: 768px) {
+            .step-number {
+                width: 80px;
+                height: 80px;
+                font-size: 28px;
+                margin-bottom: 24px;
             }
         }
 
-        /* ---------- Footer ---------- */
-        .footer {
-            padding: 32px 0 36px;
-            text-align: center;
-        }
-
-        .footer-brand {
-            font-family: var(--font-brand);
+        /* Tech Stack Icons */
+        .tech-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 20px;
-            letter-spacing: 0.04em;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s ease;
+            text-decoration: none;
         }
 
-        .footer .powered {
-            margin-top: 8px;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        /* ---------- Reduced motion ---------- */
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.001s !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.001s !important;
+        @media (min-width: 768px) {
+            .tech-icon {
+                width: 60px;
+                height: 60px;
+                border-radius: 16px;
+                font-size: 24px;
             }
+        }
+
+        .tech-icon:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-4px);
+        }
+
+        /* Floating Labels - Hide on mobile */
+        .floating-label {
+            display: none;
+        }
+
+        @media (min-width: 1024px) {
+            .floating-label {
+                display: block;
+                position: absolute;
+                padding: 12px 16px;
+                background: rgba(255, 255, 255, 0.05);
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 12px;
+            }
+        }
+
+        /* Trust indicators responsive */
+        .trust-indicators {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        @media (min-width: 768px) {
+            .trust-indicators {
+                gap: 32px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .trust-indicators {
+                justify-content: flex-start;
+            }
+        }
+
+        /* Button group centering */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+        }
+
+        @media (min-width: 640px) {
+            .btn-group {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .btn-group {
+                justify-content: flex-start;
+            }
+        }
+
+        /* Footer */
+        .footer-link {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+
+        .footer-link:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Scroll Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
         }
     </style>
 </head>
+
 <body>
-
-    <!-- Full-page video background -->
-    <div class="page-bg" aria-hidden="true">
-        <video class="page-video" autoplay muted loop playsinline preload="auto">
-            <source src="silk-bg.webm" type="video/webm">
-        </video>
-        <div class="page-scrim"></div>
-    </div>
-
-    <!-- Nav -->
-    <nav class="nav" aria-label="Primary">
+    <!-- Glassmorphism Navigation -->
+    <nav class="glass-navbar">
+        <!-- Logo -->
         <a href="indextest.html" class="nav-logo">
-            <span class="brand">Convlytics</span>
-            <span class="brand-sub">LLM powered</span>
+            <div class="nav-logo-icon">
+                <i class="fas fa-brain text-white text-sm sm:text-base"></i>
+            </div>
+            <div class="nav-logo-text">
+                <span class="nav-logo-title">Convlytics</span>
+                <span class="nav-logo-subtitle">LLM POWERED</span>
+            </div>
         </a>
+
+        <!-- Navigation Links -->
         <div class="nav-links">
             <a href="indextest.html" class="nav-link active">Home</a>
             <a href="Conversations.html" class="nav-link">AI Interview</a>
             <a href="Analysis.html" class="nav-link">Analysis</a>
         </div>
-        <button type="button" class="nav-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-dropdown">
-            <i class="fas fa-bars"></i>
-        </button>
-        <div class="nav-dropdown" id="nav-dropdown">
-            <a href="indextest.html" class="nav-link active">Home</a>
-            <a href="Conversations.html" class="nav-link">AI Interview</a>
-            <a href="Analysis.html" class="nav-link">Analysis</a>
-        </div>
-        <a href="https://github.com/gaurabhkr/Convlytics-LLM" class="nav-social" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+
+        <!-- GitHub Icon -->
+        <a href="https://github.com/gaurabhkr/Convlytics-LLM" target="_blank" rel="noopener noreferrer"
+            class="github-link">
             <i class="fab fa-github"></i>
         </a>
     </nav>
 
-    <!-- Hero -->
-    <section class="hero js-hero">
-        <div class="hero-bg">
-            <div class="hero-overlay"></div>
-            <div class="hero-sheen"></div>
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 pb-10 overflow-hidden">
+        <!-- Background Effects -->
+        <div class="hero-gradient"></div>
+        <div class="grid-pattern"></div>
+
+        <!-- Floating Orbs -->
+        <div class="orb" style="width: 300px; height: 300px; background: #8b5cf6; top: -100px; left: -100px;"></div>
+        <div class="orb"
+            style="width: 250px; height: 250px; background: #3b82f6; bottom: -50px; right: -50px; animation-delay: -5s;">
+        </div>
+        <div class="orb"
+            style="width: 200px; height: 200px; background: #ec4899; top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -10s;">
         </div>
 
-        <div class="wrap">
-            <div class="hero-inner">
-                <div>
-                    <span class="hero-badge">AI-Powered Interview Coach</span>
+        <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-20 relative z-10">
+            <div class="flex flex-col lg:grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <!-- Left Content -->
+                <div class="text-center lg:text-left order-2 lg:order-1">
+                    <!-- Badge -->
+                    <div
+                        class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-violet-500/10 border border-violet-500/20 rounded-full mb-6 sm:mb-8">
+                        <span class="w-2 h-2 bg-violet-400 rounded-full animate-pulse"></span>
+                        <span class="text-violet-300 text-xs sm:text-sm font-medium">AI-Powered Interview Coach</span>
+                    </div>
 
-                    <h1 class="hero-brand-wrap">
-                        <span class="hero-brand">Convlytics</span>
+                    <!-- Headline -->
+                    <h1
+                        class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight mb-4 sm:mb-6 font-display">
+                        <span class="text-white">Master Your</span><br>
+                        <span class="gradient-text">Interview Skills</span><br>
+                        <span class="text-white">With AI</span>
                     </h1>
 
-                    <p class="hero-title">
-                        Master Your <span class="accent">Interview Skills</span> With AI
-                    </p>
-
-                    <p class="hero-sub">
+                    <!-- Subheadline -->
+                    <p
+                        class="text-base sm:text-lg md:text-xl text-white/60 mb-8 sm:mb-10 max-w-xl mx-auto lg:mx-0 leading-relaxed px-4 sm:px-0">
                         Practice real-time voice interviews with our advanced LLM-powered AI. Get instant feedback on
                         your pronunciation, fluency, and communication skills.
                     </p>
 
+                    <!-- CTA Buttons -->
                     <div class="btn-group">
-                        <a href="Conversations.html" class="btn btn-primary">
+                        <a href="Conversation.html" class="hero-btn w-full sm:w-auto">
                             <span>Start Interview</span>
                             <i class="fas fa-microphone"></i>
                         </a>
-                        <a href="Analysis.html" class="btn btn-secondary">
+                        <a href="Analysis.html" class="secondary-btn w-full sm:w-auto">
                             <i class="fas fa-chart-line"></i>
                             <span>View Analysis</span>
                         </a>
                     </div>
 
-                    <div class="trust">
-                        <div class="trust-item">
-                            <i class="fas fa-shield-halved ok"></i>
-                            <span>Private &amp; Secure</span>
+                    <!-- Trust Indicators -->
+                    <div class="mt-8 sm:mt-12 trust-indicators">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-shield-check text-emerald-400"></i>
+                            <span class="text-white/50 text-xs sm:text-sm">Private & Secure</span>
                         </div>
-                        <div class="trust-item">
-                            <i class="fas fa-gauge-high warn"></i>
-                            <span>Real-time scoring</span>
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-bolt text-amber-400"></i>
+                            <span class="text-white/50 text-xs sm:text-sm">Real-time AI</span>
                         </div>
-                        <div class="trust-item">
-                            <i class="fas fa-lightbulb accent"></i>
-                            <span>Actionable feedback</span>
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-infinity text-blue-400"></i>
+                            <span class="text-white/50 text-xs sm:text-sm">Unlimited Practice</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="hero-right">
-                    <div class="sphere">
-                        <div class="sphere-glow"></div>
-                        <div class="sphere-ring"></div>
-                        <div class="sphere-core"></div>
+                <!-- Right - Animated Sphere -->
+                <div class="relative flex items-center justify-center order-1 lg:order-2">
+                    <div class="hero-sphere">
+                        <div class="sphere-container">
+                            <div class="sphere-glow"></div>
 
-                        <div class="particle" style="top:10%; left:20%;"></div>
-                        <div class="particle" style="top:80%; left:12%; animation-delay:-1s; width:5px; height:5px;"></div>
-                        <div class="particle" style="top:18%; right:8%; animation-delay:-2s;"></div>
-                        <div class="particle" style="bottom:22%; right:18%; animation-delay:-3s; width:5px; height:5px;"></div>
-                        <div class="particle" style="top:50%; left:3%; animation-delay:-4s; width:4px; height:4px;"></div>
-                        <div class="particle" style="bottom:8%; left:48%; animation-delay:-5s;"></div>
+                            <!-- Particles -->
+                            <div class="particle" style="top: 10%; left: 20%; animation-delay: 0s;"></div>
+                            <div class="particle"
+                                style="top: 80%; left: 15%; animation-delay: -1s; width: 6px; height: 6px;"></div>
+                            <div class="particle" style="top: 20%; right: 10%; animation-delay: -2s;"></div>
+                            <div class="particle"
+                                style="bottom: 20%; right: 20%; animation-delay: -3s; width: 5px; height: 5px;"></div>
+                            <div class="particle"
+                                style="top: 50%; left: 5%; animation-delay: -4s; width: 4px; height: 4px;"></div>
+                            <div class="particle" style="bottom: 10%; left: 50%; animation-delay: -5s;"></div>
 
-                        <div class="chip" style="top:6px; left:0;">
-                            <i class="fas fa-waveform-lines"></i>
-                            <span>Voice Analysis</span>
+                            <div class="sphere-core">
+                                <div class="sphere-layer sphere-layer-1"></div>
+                                <div class="sphere-layer sphere-layer-2"></div>
+                                <div class="sphere-layer sphere-layer-3"></div>
+                            </div>
                         </div>
-                        <div class="chip" style="bottom:56px; right:0;">
-                            <i class="fas fa-brain"></i>
-                            <span>LLM Powered</span>
+                    </div>
+
+                    <!-- Floating Labels - Desktop Only -->
+                    <div class="floating-label" style="top: 10px; left: 0;">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-waveform-lines text-violet-400"></i>
+                            <span class="text-white/80 text-sm">Voice Analysis</span>
                         </div>
-                        <div class="chip ok" style="top:50%; left:-18px; translate:0 -50%;">
-                            <i class="fas fa-check-circle"></i>
-                            <span>95% Accuracy</span>
+                    </div>
+
+                    <div class="floating-label"
+                        style="bottom: 60px; right: 0; animation: float 3s ease-in-out infinite;">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-brain text-pink-400"></i>
+                            <span class="text-white/80 text-sm">LLM Powered</span>
+                        </div>
+                    </div>
+
+                    <div class="floating-label"
+                        style="top: 50%; left: -20px; transform: translateY(-50%); background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2);">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-check-circle text-emerald-400"></i>
+                            <span class="text-emerald-300 text-sm">95% Accuracy</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="scroll-cue">
-            <span class="cue-line" aria-hidden="true"></span>
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+            <span class="text-white/30 text-xs sm:text-sm">Scroll to explore</span>
+            <div
+                class="w-5 h-8 sm:w-6 sm:h-10 border-2 border-white/20 rounded-full flex items-start justify-center p-1">
+                <div class="w-1 h-2 sm:w-1.5 sm:h-3 bg-white/40 rounded-full animate-bounce"></div>
+            </div>
         </div>
     </section>
 
-    <div class="seam" aria-hidden="true"></div>
-
-    <!-- Features -->
-    <section class="section">
-        <div class="wrap">
-            <div class="section-head">
-                <span class="kicker">Features</span>
-                <h2 class="section-title">
-                    <span class="w">Everything</span> <span class="w">You</span> <span class="w">Need</span> <span class="w">to</span>
-                    <span class="w accent">Ace</span> <span class="w accent">Your</span> <span class="w accent">Interview</span>
+    <!-- Features Section -->
+    <section
+        class="pt-24 sm:pt-32 md:pt-40 lg:pt-48 pb-16 sm:pb-20 md:pb-24 lg:pb-28 px-4 sm:px-6 relative flex justify-center">
+        <div class="max-w-6xl w-full">
+            <!-- Section Header -->
+            <div class="text-center mb-12 sm:mb-20 reveal">
+                <span
+                    class="text-violet-400 text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3 sm:mb-4 block">Features</span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6 font-display px-4">
+                    Everything You Need to<br>
+                    <span class="gradient-text">Ace Your Interview</span>
                 </h2>
-                <p class="section-sub">
+                <p class="text-white/50 text-base sm:text-lg max-w-2xl mx-auto px-4">
                     Our AI-powered platform provides comprehensive tools to help you prepare, practice, and perfect your
                     interview skills.
                 </p>
             </div>
-        </div>
 
-        <div class="cards">
-            <div class="cards-track">
-                <div class="card">
-                    <div class="card-icon"><i class="fas fa-microphone-lines"></i></div>
-                    <h3>Real-time Voice Interview</h3>
-                    <p>Engage in natural voice conversations with our AI interviewer. Practice answering questions just like in a real interview.</p>
+            <!-- Feature Cards -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 justify-items-center">
+                <!-- Feature 1 -->
+                <div class="feature-card reveal" style="transition-delay: 0.1s;">
+                    <div
+                        class="feature-icon bg-gradient-to-br from-violet-500/20 to-purple-500/20 border border-violet-500/30">
+                        <i class="fas fa-microphone-lines text-2xl text-violet-400"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3 relative z-10">Real-time Voice Interview
+                    </h3>
+                    <p class="text-white/50 text-sm sm:text-base relative z-10">Engage in natural voice conversations
+                        with our AI interviewer. Practice answering questions just like in a real interview.</p>
                 </div>
 
-                <div class="card">
-                    <div class="card-icon"><i class="fas fa-chart-column"></i></div>
-                    <h3>Pronunciation Analysis</h3>
-                    <p>Get detailed feedback on your pronunciation with word-level accuracy scores and improvement suggestions.</p>
+                <!-- Feature 2 -->
+                <div class="feature-card reveal" style="transition-delay: 0.2s;">
+                    <div
+                        class="feature-icon bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-500/30">
+                        <i class="fas fa-chart-mixed text-2xl text-blue-400"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3 relative z-10">Pronunciation Analysis</h3>
+                    <p class="text-white/50 text-sm sm:text-base relative z-10">Get detailed feedback on your
+                        pronunciation with word-level accuracy scores and improvement suggestions.</p>
                 </div>
 
-                <div class="card">
-                    <div class="card-icon"><i class="fas fa-brain"></i></div>
-                    <h3>AI-Powered Feedback</h3>
-                    <p>Receive personalized tips and suggestions from our LLM to improve your communication skills.</p>
+                <!-- Feature 3 -->
+                <div class="feature-card reveal" style="transition-delay: 0.3s;">
+                    <div
+                        class="feature-icon bg-gradient-to-br from-pink-500/20 to-rose-500/20 border border-pink-500/30">
+                        <i class="fas fa-brain text-2xl text-pink-400"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3 relative z-10">AI-Powered Feedback</h3>
+                    <p class="text-white/50 text-sm sm:text-base relative z-10">Receive personalized tips and
+                        suggestions from our LLM to improve your communication skills.</p>
                 </div>
 
-                <div class="card">
-                    <div class="card-icon"><i class="fas fa-gauge-high"></i></div>
-                    <h3>Performance Metrics</h3>
-                    <p>Track your progress with comprehensive dashboards showing your scores, trends, and areas for improvement.</p>
+                <!-- Feature 4 -->
+                <div class="feature-card reveal" style="transition-delay: 0.4s;">
+                    <div
+                        class="feature-icon bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30">
+                        <i class="fas fa-gauge-high text-2xl text-emerald-400"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3 relative z-10">Performance Metrics</h3>
+                    <p class="text-white/50 text-sm sm:text-base relative z-10">Track your progress with comprehensive
+                        dashboards showing your scores, trends, and areas for improvement.</p>
                 </div>
 
-                <div class="card">
-                    <div class="card-icon"><i class="fas fa-file-lines"></i></div>
-                    <h3>Full Transcription</h3>
-                    <p>Review complete transcripts of your conversations to identify patterns and areas needing attention.</p>
+                <!-- Feature 5 -->
+                <div class="feature-card reveal" style="transition-delay: 0.5s;">
+                    <div
+                        class="feature-icon bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30">
+                        <i class="fas fa-file-lines text-2xl text-amber-400"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3 relative z-10">Full Transcription</h3>
+                    <p class="text-white/50 text-sm sm:text-base relative z-10">Review complete transcripts of your
+                        conversations to identify patterns and areas needing attention.</p>
                 </div>
 
-                <div class="card">
-                    <div class="card-icon"><i class="fas fa-infinity"></i></div>
-                    <h3>Unlimited Practice</h3>
-                    <p>Practice as many times as you want. There’s no limit to how much you can improve with our platform.</p>
+                <!-- Feature 6 -->
+                <div class="feature-card reveal" style="transition-delay: 0.6s;">
+                    <div
+                        class="feature-icon bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border border-indigo-500/30">
+                        <i class="fas fa-infinity text-2xl text-indigo-400"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3 relative z-10">Unlimited Practice</h3>
+                    <p class="text-white/50 text-sm sm:text-base relative z-10">Practice as many times as you want.
+                        There's no limit to how much you can improve with our platform.</p>
                 </div>
             </div>
         </div>
     </section>
-
-    <div class="seam" aria-hidden="true"></div>
 
     <!-- How It Works -->
-    <section class="section section-hiw">
-        <div class="wrap">
-            <div class="section-head">
-                <span class="kicker">How It Works</span>
-                <h2 class="section-title">
-                    <span class="w">Three</span> <span class="w">Simple</span> <span class="w">Steps</span> <span class="w">to</span>
-                    <span class="w accent">Interview</span> <span class="w accent">Success</span>
+    <section
+        class="mt-24 sm:mt-32 md:mt-40 lg:mt-48 pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-32 sm:pb-40 md:pb-48 lg:pb-56 px-4 sm:px-6 relative overflow-hidden flex justify-center border-t border-white/10">
+        <!-- Background -->
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-violet-500/5 to-transparent"></div>
+
+        <div class="max-w-5xl w-full relative z-10">
+            <!-- Section Header -->
+            <div class="text-center mb-16 sm:mb-20 reveal">
+                <span
+                    class="text-violet-400 text-xs sm:text-sm font-semibold tracking-widest uppercase mb-4 sm:mb-5 block">How
+                    It Works</span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 sm:mb-8 font-display px-4">
+                    Three Simple Steps to<br>
+                    <span class="gradient-text-purple">Interview Success</span>
                 </h2>
             </div>
 
-            <div class="steps">
-                <div class="step" data-reveal>
-                    <div class="step-num">1</div>
-                    <h3>Start a Session</h3>
-                    <p>Click “New Meeting” to begin your AI interview session. Grant microphone access to enable voice interaction.</p>
+            <!-- Steps -->
+            <div class="grid sm:grid-cols-3 gap-10 sm:gap-8 lg:gap-10 justify-items-center">
+                <!-- Step 1 -->
+                <div class="process-step reveal">
+                    <div class="step-number">1</div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3">Start a Session</h3>
+                    <p class="text-white/50 text-sm sm:text-base px-4 sm:px-0">Click "New Meeting" to begin your AI
+                        interview session. Grant microphone access to enable voice interaction.</p>
                 </div>
 
-                <div class="step" data-reveal>
-                    <div class="step-num">2</div>
-                    <h3>Practice Speaking</h3>
-                    <p>Engage in real-time conversation with our AI interviewer. Speak naturally and answer questions as you would in an actual interview.</p>
+                <!-- Step 2 -->
+                <div class="process-step reveal" style="transition-delay: 0.2s;">
+                    <div class="step-number">2</div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3">Practice Speaking</h3>
+                    <p class="text-white/50 text-sm sm:text-base px-4 sm:px-0">Engage in real-time conversation with our
+                        AI interviewer. Speak naturally and answer questions as you would in an actual interview.</p>
                 </div>
 
-                <div class="step" data-reveal>
-                    <div class="step-num">3</div>
-                    <h3>Review &amp; Improve</h3>
-                    <p>After your session, visit the Analysis page to review your pronunciation scores, transcription, and AI-generated feedback.</p>
+                <!-- Step 3 -->
+                <div class="process-step reveal" style="transition-delay: 0.4s;">
+                    <div class="step-number">3</div>
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3">Review & Improve</h3>
+                    <p class="text-white/50 text-sm sm:text-base px-4 sm:px-0">After your session, visit the Analysis
+                        page to review your pronunciation scores, transcription, and AI-generated feedback.</p>
                 </div>
             </div>
         </div>
     </section>
-
-    <div class="seam" aria-hidden="true"></div>
-
-    <!-- Example Feedback / Use Cases -->
-    <section class="section">
-        <div class="wrap">
-            <div class="section-head">
-                <span class="kicker">Use Cases</span>
-                <h2 class="section-title">
-                    <span class="w">Who</span> <span class="w">It</span> <span class="w">Helps</span>
-                    <span class="w accent">and</span> <span class="w accent">How</span>
-                </h2>
-                <p class="section-sub">Real outcomes from real practice — see what a session delivers.</p>
-            </div>
-
-            <div class="cases">
-                <div class="case-card">
-                    <div class="card-icon"><i class="fas fa-briefcase"></i></div>
-                    <h3>Job Seekers</h3>
-                    <p>Practice real-time voice interviews with our AI interviewer and build confidence before the real thing.</p>
-                    <div class="score-row"><span class="score-label">Interview readiness</span><span class="score-value">0.82</span></div>
-                    <div class="score-bar"><div class="score-fill" data-score="82"></div></div>
-                    <span class="score-tag">Excellent (&gt;0.8)</span>
-                </div>
-
-                <div class="case-card">
-                    <div class="card-icon"><i class="fas fa-language"></i></div>
-                    <h3>Non-Native Speakers</h3>
-                    <p>Get word-level pronunciation scores and know exactly which words need work.</p>
-                    <div class="score-row"><span class="score-label">Pronunciation accuracy</span><span class="score-value">0.74</span></div>
-                    <div class="score-bar"><div class="score-fill" data-score="74"></div></div>
-                    <span class="score-tag">Almost There (0.6–0.8)</span>
-                </div>
-
-                <div class="case-card">
-                    <div class="card-icon"><i class="fas fa-user-tie"></i></div>
-                    <h3>Professionals</h3>
-                    <p>Receive grammar corrections and personalized LLM feedback on communication effectiveness.</p>
-                    <div class="score-row"><span class="score-label">Clarity &amp; fluency</span><span class="score-value">0.68</span></div>
-                    <div class="score-bar"><div class="score-fill" data-score="68"></div></div>
-                    <span class="score-tag">Almost There (0.6–0.8)</span>
-                </div>
-
-                <div class="case-card">
-                    <div class="card-icon"><i class="fas fa-graduation-cap"></i></div>
-                    <h3>Students</h3>
-                    <p>Review full transcripts and track progress across sessions to keep improving.</p>
-                    <div class="score-row"><span class="score-label">Progress this month</span><span class="score-value">0.90</span></div>
-                    <div class="score-bar"><div class="score-fill" data-score="90"></div></div>
-                    <span class="score-tag">Excellent (&gt;0.8)</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="seam" aria-hidden="true"></div>
-
-    <!-- About -->
-    <section class="section">
-        <div class="wrap">
-            <div class="section-head">
-                <span class="kicker">About</span>
-                <h2 class="section-title">
-                    <span class="w">Built</span> <span class="w">for</span> <span class="w">serious</span>
-                    <span class="w accent">interview practice</span>
-                </h2>
-            </div>
-
-            <div class="about-grid">
-                <div class="about-story" data-reveal>
-                    <h3>Why Convlytics exists</h3>
-                    <p>Interviewing is a skill — and like any skill, it improves with practice and honest feedback. We built Convlytics to give everyone a patient, judgment-free AI interviewer that listens to your voice and tells you exactly what to improve.</p>
-                    <p>Every word you speak gets scored for pronunciation and clarity, and an LLM turns that into actionable feedback — so you walk into the real interview knowing your strengths and your gaps.</p>
-                </div>
-
-                <div class="about-card" data-reveal>
-                    <div class="about-avatar"><i class="fas fa-user-circle"></i></div>
-                    <h4>Gaurabh Kumar</h4>
-                    <div class="about-role">Founder &amp; author</div>
-                    <!-- socials: GitHub is live; others are placeholders — fill real profile URLs -->
-                    <div class="about-socials">
-                        <a href="https://github.com/gaurabhkr/Convlytics-LLM" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#" aria-label="X"><i class="fab fa-twitter"></i></a>
-                        <a href="#" aria-label="Email"><i class="fas fa-envelope"></i></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="seam" aria-hidden="true"></div>
-
-    <!-- FAQ -->
-    <section class="section">
-        <div class="wrap">
-            <div class="section-head">
-                <span class="kicker">FAQ</span>
-                <h2 class="section-title">
-                    <span class="w">Frequently</span> <span class="w">Asked</span>
-                    <span class="w accent">Questions</span>
-                </h2>
-            </div>
-
-            <div class="faq">
-                <div class="faq-item">
-                    <button class="faq-q" aria-expanded="false">
-                        <span>Do I need to install anything?</span>
-                        <i class="fas fa-chevron-down faq-chevron"></i>
-                    </button>
-                    <div class="faq-a"><p>No — Convlytics runs right in your browser. Just allow microphone access when you start a session.</p></div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-q" aria-expanded="false">
-                        <span>How does pronunciation scoring work?</span>
-                        <i class="fas fa-chevron-down faq-chevron"></i>
-                    </button>
-                    <div class="faq-a"><p>Each spoken word gets a confidence score from 0.0 to 1.0. Below 0.6 means it needs work, 0.6–0.8 is almost there, and above 0.8 is excellent. Your overall score is the percentage of well-pronounced words.</p></div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-q" aria-expanded="false">
-                        <span>Is my conversation private and secure?</span>
-                        <i class="fas fa-chevron-down faq-chevron"></i>
-                    </button>
-                    <div class="faq-a"><p>Yes. Session analytics are kept in thread-safe per-user memory, and Redis stores only short-term chat memory (a sliding 10-message window). Nothing is shared.</p></div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-q" aria-expanded="false">
-                        <span>What AI powers Convlytics?</span>
-                        <i class="fas fa-chevron-down faq-chevron"></i>
-                    </button>
-                    <div class="faq-a"><p>A dual-LLM setup: a conversation model drives the AI interviewer, and a feedback model writes grammar analysis and performance tips. Deepgram handles speech-to-text and text-to-speech.</p></div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-q" aria-expanded="false">
-                        <span>Which languages are supported?</span>
-                        <i class="fas fa-chevron-down faq-chevron"></i>
-                    </button>
-                    <div class="faq-a"><p>Speech recognition currently supports English — both en-IN and en-US.</p></div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-q" aria-expanded="false">
-                        <span>Can I review my sessions later?</span>
-                        <i class="fas fa-chevron-down faq-chevron"></i>
-                    </button>
-                    <div class="faq-a"><p>Yes — the Analysis page shows your overall score, word categories, full transcription, and AI feedback. Persistent cross-session history is coming soon.</p></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="seam" aria-hidden="true"></div>
 
     <!-- Footer -->
-    <footer class="footer">
-        <div class="wrap">
-            <div class="footer-brand">
-                <span class="fixedsys-title">Convlytics</span>
+    <footer
+        class="relative border-t border-white/5 bg-gradient-to-b from-transparent to-violet-500/5 mt-24 sm:mt-32 md:mt-40 lg:mt-48">
+        <div class="w-full py-10 sm:py-14 md:py-16 lg:py-20">
+            <div class="flex items-center justify-center gap-2">
+                <span class="text-white/30 text-sm">Powered by</span>
+                <span class="gradient-text-purple font-semibold font-display">Convlytics</span>
             </div>
-            <p class="powered">Powered by Convlytics</p>
         </div>
     </footer>
 
     <script>
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
 
-        // ---------- Fixedsys brand shuffle ----------
-        const brands = document.querySelectorAll('.fixedsys-title');
+        const revealOnScroll = () => {
+            revealElements.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                const elementVisible = 150;
 
-        function shuffleOnce(el) {
-            el.classList.remove('is-shuffling');
-            void el.offsetWidth;
-            el.classList.add('is-shuffling');
-        }
-
-        brands.forEach(function (el) {
-            el.addEventListener('animationend', function () {
-                el.classList.remove('is-shuffling');
-            });
-
-            if (!reducedMotion) {
-                el.addEventListener('mousemove', function (e) {
-                    var r = el.getBoundingClientRect();
-                    var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-                    var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-                    el.style.transform = 'translate(' + (dx * 4).toFixed(1) + 'px, ' + (dy * 4).toFixed(1) + 'px) rotate(' + (dx * 0.8).toFixed(2) + 'deg)';
-                });
-
-                el.addEventListener('mouseleave', function () {
-                    el.style.transform = '';
-                });
-            }
-        });
-
-        window.addEventListener('load', function () {
-            if (!reducedMotion) brands.forEach(shuffleOnce);
-        });
-
-        // ---------- Guarantee background video loops ----------
-        var heroVideo = document.querySelector('.page-video');
-        if (heroVideo) {
-            heroVideo.loop = true;
-            heroVideo.addEventListener('ended', function () {
-                heroVideo.currentTime = 0;
-                heroVideo.play().catch(function () {});
-            });
-        }
-
-        // ---------- Shuffle text (ReactBits-style) for hero brand + headline ----------
-        function prepareShuffle(el) {
-            var tokens = [];
-            var cur = null;
-
-            function flush() {
-                if (cur) { tokens.push(cur); cur = null; }
-            }
-
-            function addText(text, accent) {
-                text.split(/(\s+)/).forEach(function (part) {
-                    if (!part) return;
-                    if (/^\s+$/.test(part)) {
-                        flush();
-                        tokens.push({ type: 'space', text: ' ' });
-                    } else {
-                        if (cur && cur.accent === accent) cur.text += part;
-                        else { flush(); cur = { type: 'word', text: part, accent: accent }; }
-                    }
-                });
-            }
-
-            function walk(node) {
-                node.childNodes.forEach(function (child) {
-                    if (child.nodeType === Node.TEXT_NODE) addText(child.nodeValue, false);
-                    else if (child.nodeType === Node.ELEMENT_NODE) {
-                        if (child.classList && child.classList.contains('accent')) addText(child.textContent, true);
-                        else walk(child);
-                    }
-                });
-            }
-
-            walk(el);
-            flush();
-
-            // trim leading/trailing whitespace tokens
-            while (tokens.length && tokens[0].type === 'space') tokens.shift();
-            while (tokens.length && tokens[tokens.length - 1].type === 'space') tokens.pop();
-
-            el.textContent = '';
-            var allChars = [];
-            tokens.forEach(function (t) {
-                if (t.type === 'space') { el.appendChild(document.createTextNode(' ')); return; }
-                var w = document.createElement('span');
-                w.className = 'shuffle-word' + (t.accent ? ' accent' : '');
-                t.text.split('').forEach(function (ch) {
-                    var s = document.createElement('span');
-                    s.className = 'shuffle-char';
-                    s.textContent = ch;
-                    w.appendChild(s);
-                    allChars.push({ s: s, ch: ch });
-                });
-                el.appendChild(w);
-            });
-
-            var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?#$%&/*+';
-            var locked = 0;
-            var timer = null;
-
-            function settle() {
-                allChars.forEach(function (c) { c.s.textContent = c.ch; });
-            }
-
-            function render() {
-                allChars.forEach(function (c, i) {
-                    c.s.textContent = i < locked ? c.ch : GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
-                });
-            }
-
-            function play() {
-                if (timer) { clearInterval(timer); timer = null; }
-                if (reducedMotion) { settle(); return; }
-                locked = 0;
-                var total = allChars.length;
-                var step = Math.max(1, Math.ceil(total / 14));
-                timer = setInterval(function () {
-                    if (locked >= total) {
-                        settle();
-                        clearInterval(timer);
-                        timer = null;
-                        return;
-                    }
-                    render();
-                    locked += step;
-                }, 50);
-            }
-
-            return { el: el, play: play };
-        }
-
-        var shuffledTexts = [document.querySelector('.hero-brand'), document.querySelector('.hero-title')]
-            .filter(Boolean)
-            .map(prepareShuffle);
-
-        shuffledTexts.forEach(function (s) {
-            s.el.addEventListener('mouseenter', s.play);
-        });
-
-        window.addEventListener('load', function () {
-            setTimeout(function () {
-                shuffledTexts.forEach(function (s) { s.play(); });
-            }, 400);
-        });
-
-        // ---------- Motion: GSAP + Lenis ----------
-        if (!reducedMotion && window.gsap && window.Lenis) {
-            var lenis = new Lenis({ duration: 1.15 });
-            lenis.on('scroll', ScrollTrigger.update);
-            gsap.ticker.add(function (time) {
-                lenis.raf(time * 1000);
-            });
-            gsap.ticker.lagSmoothing(0);
-
-            var hero = gsap.timeline({ defaults: { ease: 'power3.out' } });
-            hero
-                .from('.js-hero .hero-badge', { y: 16, autoAlpha: 0, duration: 0.55 })
-                .from('.js-hero .hero-sub', { y: 20, autoAlpha: 0, duration: 0.6 }, '-=0.4')
-                .from('.js-hero .btn', { y: 16, autoAlpha: 0, duration: 0.5, stagger: 0.08 }, '-=0.5')
-                .from('.js-hero .trust-item', { y: 12, autoAlpha: 0, duration: 0.45, stagger: 0.07 }, '-=0.35')
-                .from('.js-hero .sphere', { scale: 0.86, autoAlpha: 0, duration: 0.8, ease: 'power2.out' }, '-=0.9');
-
-            // Ken Burns slow zoom on the full-page video
-            gsap.fromTo('.page-video', { scale: 1 }, {
-                scale: 1.15,
-                transformOrigin: '50% 50%',
-                duration: 30,
-                ease: 'none',
-                yoyo: true,
-                repeat: -1
-            });
-
-            gsap.utils.toArray('[data-reveal]').forEach(function (el) {
-                gsap.from(el, {
-                    y: 26,
-                    autoAlpha: 0,
-                    duration: 0.7,
-                    ease: 'power3.out',
-                    scrollTrigger: {
-                        trigger: el,
-                        start: 'top 86%',
-                        toggleActions: 'play none none reverse'
-                    }
-                });
-            });
-
-            // Section headings: word-by-word stagger fade-up
-            gsap.utils.toArray('.section-head').forEach(function (head) {
-                var tl = gsap.timeline({
-                    scrollTrigger: {
-                        trigger: head,
-                        start: 'top 85%',
-                        toggleActions: 'play none none reverse'
-                    }
-                });
-                var kicker = head.querySelector('.kicker');
-                var words = head.querySelectorAll('.section-title .w');
-                var sub = head.querySelector('.section-sub');
-                if (kicker) tl.from(kicker, { y: 16, autoAlpha: 0, duration: 0.5 });
-                if (words.length) tl.from(words, {
-                    y: 26,
-                    autoAlpha: 0,
-                    duration: 0.55,
-                    ease: 'power3.out',
-                    stagger: 0.06
-                }, '-=0.3');
-                if (sub) tl.from(sub, { y: 16, autoAlpha: 0, duration: 0.5 }, '-=0.35');
-            });
-
-            // Hero exit effect: content fades/scales out while the video stays
-            gsap.to('.js-hero .hero-inner, .scroll-cue', {
-                yPercent: -8,
-                autoAlpha: 0,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: '.hero',
-                    start: 'top top',
-                    end: 'bottom top',
-                    scrub: true
+                if (elementTop < window.innerHeight - elementVisible) {
+                    el.classList.add('active');
                 }
             });
+        };
 
-            // Card carousel: auto-moving marquee (pause on hover)
-            var cardTrack = document.querySelector('.cards-track');
-            if (cardTrack) {
-                [...cardTrack.children].forEach(function (child) {
-                    var clone = child.cloneNode(true);
-                    clone.setAttribute('aria-hidden', 'true');
-                    clone.removeAttribute('data-reveal');
-                    cardTrack.appendChild(clone);
-                });
-                var marquee = gsap.to(cardTrack, {
-                    x: '-50%',
-                    duration: 24,
-                    ease: 'none',
-                    repeat: -1
-                });
-                cardTrack.addEventListener('mouseenter', function () { marquee.pause(); });
-                cardTrack.addEventListener('mouseleave', function () { marquee.play(); });
-            }
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll(); // Initial check
 
-            // Full-page background: scrim darkens as you scroll (video stays bright near the top)
-            gsap.fromTo('.page-scrim', { opacity: 0.45 }, {
-                opacity: 0.9,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: document.body,
-                    start: 'top top',
-                    end: 'bottom bottom',
-                    scrub: true
-                }
-            });
-
-            document.querySelectorAll('a[href^="#"]').forEach(function (a) {
-                a.addEventListener('click', function (e) {
-                    var id = a.getAttribute('href');
-                    var target = id.length > 1 && document.querySelector(id);
-                    if (!target) return;
-                    e.preventDefault();
-                    lenis.scrollTo(target, { offset: -100 });
-                });
-            });
-        }
-
-        // ---------- Example feedback cards: stagger reveal + animated score bars ----------
-        if (!reducedMotion && window.gsap && document.querySelector('.cases')) {
-            gsap.from('.case-card', {
-                y: 26,
-                autoAlpha: 0,
-                duration: 0.6,
-                ease: 'power3.out',
-                stagger: 0.08,
-                scrollTrigger: { trigger: '.cases', start: 'top 85%', toggleActions: 'play none none reverse' }
-            });
-            gsap.utils.toArray('.score-fill').forEach(function (bar) {
-                gsap.fromTo(bar, { width: '0%' }, {
-                    width: bar.dataset.score + '%',
-                    duration: 1.1,
-                    ease: 'power3.out',
-                    scrollTrigger: { trigger: bar, start: 'top 92%', toggleActions: 'play none none reverse' }
-                });
-            });
-        }
-
-        // ---------- FAQ accordion (single-open, GSAP height animation) ----------
-        var faqItems = document.querySelectorAll('.faq-item');
-        function closeFaq(item) {
-            item.classList.remove('open');
-            item.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
-            var a = item.querySelector('.faq-a');
-            if (window.gsap) gsap.to(a, { maxHeight: 0, duration: 0.35, ease: 'power2.inOut' });
-            else a.style.maxHeight = 0;
-        }
-        faqItems.forEach(function (item) {
-            var q = item.querySelector('.faq-q');
-            var a = item.querySelector('.faq-a');
-            q.addEventListener('click', function () {
-                var isOpen = item.classList.contains('open');
-                faqItems.forEach(closeFaq);
-                if (!isOpen) {
-                    item.classList.add('open');
-                    q.setAttribute('aria-expanded', 'true');
-                    if (window.gsap) gsap.fromTo(a, { maxHeight: 0 }, { maxHeight: a.scrollHeight, duration: 0.4, ease: 'power2.inOut' });
-                    else a.style.maxHeight = a.scrollHeight + 'px';
+        // Smooth Scroll for Anchor Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
                 }
             });
         });
 
-        // ---------- Mobile nav: hamburger + anchored dropdown ----------
-        var menuBtn = document.querySelector('.nav-menu-btn');
-        var dropdown = document.querySelector('.nav-dropdown');
-        if (menuBtn && dropdown) {
-            var menuIcon = menuBtn.querySelector('i');
-            function setMenu(open) {
-                menuBtn.setAttribute('aria-expanded', String(open));
-                dropdown.classList.toggle('open', open);
-                if (menuIcon) menuIcon.className = open ? 'fas fa-xmark' : 'fas fa-bars';
-            }
-            menuBtn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                setMenu(!dropdown.classList.contains('open'));
-            });
-            document.addEventListener('click', function (e) {
-                if (dropdown.classList.contains('open') && !dropdown.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
-            });
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && dropdown.classList.contains('open')) setMenu(false);
-            });
-            dropdown.addEventListener('click', function (e) {
-                if (e.target.closest('.nav-link')) setMenu(false);
+        // GitHub Link Placeholder - Replace with your actual GitHub URL
+        const githubUrl = '#'; // Replace with your GitHub URL like 'https://github.com/yourusername/convlytics-llm'
+
+        const githubLink = document.getElementById('githubLink');
+        if (githubLink) githubLink.href = githubUrl;
+
+        // Parallax effect for orbs - only on desktop
+        if (window.innerWidth > 768) {
+            document.addEventListener('mousemove', (e) => {
+                const orbs = document.querySelectorAll('.orb');
+                const x = e.clientX / window.innerWidth;
+                const y = e.clientY / window.innerHeight;
+
+                orbs.forEach((orb, index) => {
+                    const speed = (index + 1) * 15;
+                    orb.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+                });
             });
         }
+
+        // Add loading animation
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '1';
+        });
     </script>
-
 </body>
+
 </html>
