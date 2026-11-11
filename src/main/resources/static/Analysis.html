@@ -1385,8 +1385,8 @@
             <div class="panel stat stat-ok">
                 <div>
                     <div class="stat-label">Overall Score</div>
-                    <div class="stat-value"><span id="statScore" data-count="82">82</span></div>
-                    <div class="stat-note"><i class="fas fa-arrow-trend-up"></i> Excellent</div>
+                    <div class="stat-value"><span id="statScore">--</span></div>
+                    <div class="stat-note">No session yet</div>
                 </div>
                 <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
             </div>
@@ -1394,7 +1394,7 @@
             <div class="panel stat stat-danger">
                 <div>
                     <div class="stat-label">Needs Work</div>
-                    <div class="stat-value"><span id="statLow" data-count="4">4</span></div>
+                    <div class="stat-value"><span id="statLow">--</span></div>
                     <div class="stat-note">Words to practice</div>
                 </div>
                 <div class="stat-icon"><i class="fas fa-circle-exclamation"></i></div>
@@ -1403,7 +1403,7 @@
             <div class="panel stat stat-warn">
                 <div>
                     <div class="stat-label">Almost There</div>
-                    <div class="stat-value"><span id="statMid" data-count="5">5</span></div>
+                    <div class="stat-value"><span id="statMid">--</span></div>
                     <div class="stat-note">Minor fixes needed</div>
                 </div>
                 <div class="stat-icon"><i class="fas fa-adjust"></i></div>
@@ -1435,9 +1435,9 @@
                         </defs>
                         <path class="gauge-track" d="M 30 110 A 80 80 0 0 1 190 110" />
                         <path id="gaugeFill" class="gauge-fill" d="M 30 110 A 80 80 0 0 1 190 110"
-                            stroke-dasharray="251.33" stroke-dashoffset="45.24" />
-                        <text class="gauge-value" x="110" y="84" text-anchor="middle" id="gaugeValueText">82</text>
-                        <text class="gauge-label excellent" x="110" y="106" text-anchor="middle" id="gaugeLabelText">Excellent</text>
+                            stroke-dasharray="251.33" stroke-dashoffset="251.33" />
+                        <text class="gauge-value" x="110" y="84" text-anchor="middle" id="gaugeValueText">0</text>
+                        <text class="gauge-label" x="110" y="106" text-anchor="middle" id="gaugeLabelText" style="fill: var(--muted);">No data</text>
                     </svg>
                     <div class="gauge-legend">
                         <span><i style="background: var(--accent-bright);"></i> 70 to 100</span>
@@ -1461,12 +1461,12 @@
                     <svg class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="Word distribution donut chart">
                         <circle cx="110" cy="110" r="80" fill="none" stroke="var(--track-strong)" stroke-width="26" />
                         <circle id="segLow" class="donut-segment seg-low" cx="110" cy="110" r="80"
-                            stroke-dasharray="47.87 502.65" stroke-dashoffset="0" transform="rotate(-90 110 110)" />
+                            stroke-dasharray="0 502.65" stroke-dashoffset="0" transform="rotate(-90 110 110)" />
                         <circle id="segWarn" class="donut-segment seg-warn" cx="110" cy="110" r="80"
-                            stroke-dasharray="59.84 502.65" stroke-dashoffset="-47.87" transform="rotate(-90 110 110)" />
+                            stroke-dasharray="0 502.65" stroke-dashoffset="0" transform="rotate(-90 110 110)" />
                         <circle id="segOk" class="donut-segment seg-ok" cx="110" cy="110" r="80"
-                            stroke-dasharray="394.94 502.65" stroke-dashoffset="-107.71" transform="rotate(-90 110 110)" />
-                        <text class="donut-total" x="110" y="108" text-anchor="middle" id="donutTotalText" data-count="42">42</text>
+                            stroke-dasharray="0 502.65" stroke-dashoffset="0" transform="rotate(-90 110 110)" />
+                        <text class="donut-total" x="110" y="108" text-anchor="middle" id="donutTotalText" data-count="0">0</text>
                         <text class="donut-total-label" x="110" y="130" text-anchor="middle">total words</text>
                     </svg>
 
@@ -1474,20 +1474,20 @@
                         <div class="legend-item" data-segment="low" role="button" tabindex="0" aria-pressed="false">
                             <span class="legend-dot" style="background: var(--danger);"></span>
                             <span class="legend-name">Needs work</span>
-                            <span class="legend-value" id="legendLowValue" data-count="4">4</span>
-                            <span class="legend-percent" id="legendLowPercent">10%</span>
+                            <span class="legend-value" id="legendLowValue" data-count="0">0</span>
+                            <span class="legend-percent" id="legendLowPercent">0%</span>
                         </div>
                         <div class="legend-item" data-segment="warn" role="button" tabindex="0" aria-pressed="false">
                             <span class="legend-dot" style="background: var(--warn);"></span>
                             <span class="legend-name">Almost there</span>
-                            <span class="legend-value" id="legendWarnValue" data-count="5">5</span>
-                            <span class="legend-percent" id="legendWarnPercent">12%</span>
+                            <span class="legend-value" id="legendWarnValue" data-count="0">0</span>
+                            <span class="legend-percent" id="legendWarnPercent">0%</span>
                         </div>
                         <div class="legend-item" data-segment="ok" role="button" tabindex="0" aria-pressed="false">
                             <span class="legend-dot" style="background: var(--ok);"></span>
                             <span class="legend-name">Excellent</span>
-                            <span class="legend-value" id="legendOkValue" data-count="33">33</span>
-                            <span class="legend-percent" id="legendOkPercent">78%</span>
+                            <span class="legend-value" id="legendOkValue" data-count="0">0</span>
+                            <span class="legend-percent" id="legendOkPercent">0%</span>
                         </div>
                     </div>
                 </div>
@@ -1509,10 +1509,7 @@
                     </div>
                 </div>
                 <div class="word-tags">
-                    <span class="word-tag danger" style="animation-delay: 0ms;">especially</span>
-                    <span class="word-tag danger" style="animation-delay: 60ms;">pronunciation</span>
-                    <span class="word-tag danger" style="animation-delay: 120ms;">comfortable</span>
-                    <span class="word-tag danger" style="animation-delay: 180ms;">opportunity</span>
+                    <span class="word-empty">No words recorded yet</span>
                 </div>
             </div>
 
@@ -1527,11 +1524,7 @@
                     </div>
                 </div>
                 <div class="word-tags">
-                    <span class="word-tag warn" style="animation-delay: 0ms;">interview</span>
-                    <span class="word-tag warn" style="animation-delay: 60ms;">develop</span>
-                    <span class="word-tag warn" style="animation-delay: 120ms;">career</span>
-                    <span class="word-tag warn" style="animation-delay: 180ms;">collaboration</span>
-                    <span class="word-tag warn" style="animation-delay: 240ms;">environment</span>
+                    <span class="word-empty">No words recorded yet</span>
                 </div>
             </div>
 
@@ -1564,7 +1557,7 @@
                 <button class="copy-btn" id="copyBtn"><i class="fas fa-copy"></i> Copy</button>
             </div>
             <div class="transcription-box">
-                <p style="white-space: pre-line;">I believe my strengths are adaptability and clear communication. In my last role, especially during remote collaboration, I focused on keeping documentation clear. Especially when things got busy, I stayed comfortable with change and took every opportunity to learn. Early in the interview, I shared my background and said I am comfortable presenting to stakeholders. I welcome the opportunity to build my career, and I hope to develop new skills in this environment. Practice helps pronunciation, and good pronunciation helps you feel confident.</p>
+                <p style="white-space: pre-line;">No transcription available yet. Record an interview to see your transcript here.</p>
             </div>
         </section>
 
@@ -1590,46 +1583,7 @@
                 <div class="skel" style="width: 94%;"></div>
             </div>
 
-            <div class="feedback-text" id="feedbackContent">
-                <p>
-                    Overall, your performance was <span class="feedback-highlight">strong</span>. Your pacing was steady,
-                    your structure was clear, and your ideas landed well. A handful of words still need attention.
-                </p>
-
-                <div class="feedback-divider"><i class="fas fa-volume-high"></i><span>Pronunciation</span></div>
-
-                <p>
-                    These words slipped slightly:
-                    <span class="feedback-word">especially <span class="feedback-pronunciation">/ɪˈspɛʃəli/</span></span>
-                    <span class="feedback-word">pronunciation <span class="feedback-pronunciation">/prəˌnʌnsiˈeɪʃən/</span></span>
-                    <span class="feedback-word">comfortable <span class="feedback-pronunciation">/ˈkʌmfərtəbəl/</span></span>
-                    <span class="feedback-word">opportunity <span class="feedback-pronunciation">/ˌɑːpərˈtuːnəti/</span></span>
-                    <br>Try slowing the middle syllable. That is where the rhythm breaks.
-                </p>
-
-                <div class="feedback-divider"><i class="fas fa-sparkles"></i><span>Fluency</span></div>
-
-                <p>
-                    You used effective filler-free pauses. One pattern to polish:
-                    <span class="feedback-correction">
-                        <span class="feedback-original">“I am comfortable”</span>
-                        <span class="feedback-arrow"><i class="fas fa-arrow-right"></i></span>
-                        <span class="feedback-corrected">“I’m comfortable”</span>
-                    </span>. Contractions sounded more natural during the interview.
-                </p>
-
-                <div class="feedback-divider"><i class="fas fa-lightbulb"></i><span>Tips</span></div>
-
-                <p>
-                    Repeat the four flagged words in full sentences, then record once more.
-                    Focus on <span class="feedback-word medium">opportunity</span>: stress the second syllable:
-                    <span class="feedback-pronunciation">op-POR-tu-ni-ty</span>.
-                </p>
-
-                <span class="feedback-tip"><i class="fas fa-bullhorn"></i>
-                    Next session: aim to slow your delivery by ~10% on words longer than three syllables.
-                </span>
-            </div>
+            <div class="feedback-text" id="feedbackContent"></div>
         </section>
 
     </main>
@@ -1959,13 +1913,15 @@
 
         // ---------- Init ----------
         document.addEventListener('DOMContentLoaded', () => {
+            // no session data yet → show the empty state
+            applyEmptyState(true);
             // charts draw on load — resolution-independent, always visible
             drawGauge();
             drawDonut();
             initReveals();
             initChartScrollFills();
             initCountUpScrollReplays();
-            ['statScore', 'statLow', 'statMid', 'donutTotalText', 'legendLowValue', 'legendWarnValue', 'legendOkValue']
+            ['donutTotalText', 'legendLowValue', 'legendWarnValue', 'legendOkValue']
                 .forEach(countUp);
             initNavMenu();
             initNewChat();
