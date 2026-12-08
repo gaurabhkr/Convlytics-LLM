@@ -76,7 +76,7 @@ Convlytics-LLM is an intelligent conversational AI platform engineered to help c
 - **Mispronunciation Frequency**: Visualizes word distributions to expose recurring speech habits.
 
 ### 🤖 Dual LLM Intelligence
-- **Conversation Engine**: Specialized fast-response LLM (`cohere/north-mini-code:free` via OpenRouter) focused on natural, adaptive interview questioning.
+- **Conversation Engine**: Specialized fast-response LLM (Liquid AI via OpenRouter) focused on natural, adaptive interview questioning.
 - **Evaluator & Feedback Engine**: High-capacity feedback LLM (`nemotron-3-super-120b-a12b:free` via OpenRouter) that digests the full session transcript to deliver grammar reviews, communication advice, and concrete corrections.
 
 ### 🎨 Refined Design System
@@ -107,7 +107,7 @@ flowchart TD
     end
 
     subgraph LLM ["Dual LLM Cluster (OpenRouter)"]
-        CL["Conversation Model: Cohere North-Mini"]
+        CL["Conversation Model: Liquid AI"]
         FL["Feedback Model: Nvidia Nemotron 120B"]
     end
 
@@ -153,7 +153,7 @@ flowchart TD
 ### **AI Services & Speech Engines**
 | Provider | Model / Endpoint | Role |
 |----------|------------------|------|
-| **OpenRouter** | `cohere/north-mini-code:free` | Low-latency voice interview interaction |
+| **OpenRouter** | Liquid AI | Low-latency voice interview interaction |
 | **OpenRouter** | `nemotron-3-super-120b-a12b:free` | Comprehensive session grammar & performance review |
 | **Deepgram** | `nova-3` (`en-IN` / `en-US`) | Real-time speech-to-text and confidence scoring |
 | **Deepgram** | Aura (`aura-angus-en`, `aura-2-zeus-en`, etc.) | High-fidelity text-to-speech generation |

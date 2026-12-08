@@ -24,7 +24,7 @@ public class ConvolyticsLLMConfiguration {
 	@Bean
 	@Qualifier("nvidia")
 	public OpenAiChatModel nvidiachatmodel() {
-		var options=OpenAiChatOptions.builder().model("nemotron-3-super-120b-a12b:free").build();
+		var options=OpenAiChatOptions.builder().model("nvidia/nemotron-3.5-super-vl:free").build();
 		var openaiapi=OpenAiApi.builder().apiKey(OPENAI_API_KEY).baseUrl(OPENAI_BASE_URL).build();
 		return  OpenAiChatModel.builder()
 				.defaultOptions(options).openAiApi(openaiapi)
@@ -32,10 +32,10 @@ public class ConvolyticsLLMConfiguration {
 	}
 	
 	@Bean
-	@Qualifier("northcode")
+	@Qualifier("recursiveflint")
 	public OpenAiChatModel northcodechatmodel() {
 		
-		var options=OpenAiChatOptions.builder().model("cohere/north-mini-code:free").build();
+		var options=OpenAiChatOptions.builder().model("recursive/flint-v1.1:free").build();
 		
 		var openaiapi=OpenAiApi.builder().apiKey(OPENAI_API_KEY).baseUrl(OPENAI_BASE_URL).build();
 		

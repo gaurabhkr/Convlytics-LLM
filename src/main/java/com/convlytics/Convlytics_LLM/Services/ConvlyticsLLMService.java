@@ -55,12 +55,12 @@ public class ConvlyticsLLMService {
 	private ConcurrentHashMap<String,StringBuilder> transcription;
 	
 	
-	public ConvlyticsLLMService(@Qualifier("nvidia") OpenAiChatModel nvidiachatmodel,@Qualifier("northcode") OpenAiChatModel northcodechatmodel,
+	public ConvlyticsLLMService(@Qualifier("nvidia") OpenAiChatModel nvidiachatmodel,@Qualifier("recursiveflint") OpenAiChatModel recursiveflintchatmodel,
 			ChatMemory redischatmemory,DeepgramTTS deepgramtts,DeepgramSTT deepgramstt) {
 		
 		
 		this.conversationllmChatClient=ChatClient
-				.builder(northcodechatmodel)
+				.builder(recursiveflintchatmodel)
 				.defaultAdvisors(MessageChatMemoryAdvisor.builder(redischatmemory).build())
 				.build();
 		
