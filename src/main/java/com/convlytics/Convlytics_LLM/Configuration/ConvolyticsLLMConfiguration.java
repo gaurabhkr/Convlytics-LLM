@@ -7,6 +7,7 @@ import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,6 +16,12 @@ public class ConvolyticsLLMConfiguration {
 		
 	private String OPENAI_API_KEY;
 	private String OPENAI_BASE_URL;
+
+	@Value("${conversation.model}")
+	private String conversationModel;
+
+	@Value("${feedback.model}")
+	private String feedbackModel;
 	
 	
 	public ConvolyticsLLMConfiguration(OpenAiConnectionProperties  con) {
@@ -24,7 +31,7 @@ public class ConvolyticsLLMConfiguration {
 	@Bean
 	@Qualifier("nvidia")
 	public OpenAiChatModel nvidiachatmodel() {
-		var options=OpenAiChatOptions.builder().model("openai/gpt-oss-120b").build();
+		var options=OpenAiChatOptions.builder().model(feedbackModel).build();
 		var openaiapi=OpenAiApi.builder().apiKey(OPENAI_API_KEY).baseUrl(OPENAI_BASE_URL).build();
 		return  OpenAiChatModel.builder()
 				.defaultOptions(options).openAiApi(openaiapi)
@@ -35,7 +42,7 @@ public class ConvolyticsLLMConfiguration {
 	@Qualifier("recursiveflint")
 	public OpenAiChatModel northcodechatmodel() {
 		
-		var options=OpenAiChatOptions.builder().model("openai/gpt-oss-20b").build();
+		var options=OpenAiChatOptions.builder().model(conversationModel).build();
 		
 		var openaiapi=OpenAiApi.builder().apiKey(OPENAI_API_KEY).baseUrl(OPENAI_BASE_URL).build();
 		

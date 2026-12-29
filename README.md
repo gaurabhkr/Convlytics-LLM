@@ -159,8 +159,8 @@ flowchart TD
 ### **AI Services & Speech Engines**
 | Provider | Model / Endpoint | Role |
 |----------|------------------|------|
-| **Groq** | `openai/gpt-oss-20b` | Low-latency voice interview interaction (conversation model) |
-| **Groq** | `openai/gpt-oss-120b` | Comprehensive session grammar & performance review (feedback model) |
+| **Groq** | `openai/gpt-oss-20b` | Low-latency voice interview interaction (conversation model; override with `CONVERSATION_MODEL`) |
+| **Groq** | `openai/gpt-oss-120b` | Comprehensive session grammar & performance review (feedback model; override with `FEEDBACK_MODEL`) |
 | **Deepgram** | `nova-3` (`en-IN` / `en-US`) | Real-time speech-to-text and confidence scoring |
 | **Deepgram** | Aura (`aura-2-zeus-en`, etc.) | High-fidelity text-to-speech generation |
 
@@ -222,7 +222,8 @@ Convlytics-LLM/
 - **Redis Server** (Local or cloud-hosted instance such as Upstash / Redis Cloud)
 - **Deepgram API Key** ([deepgram.com](https://deepgram.com))
 - **Groq API Key** ([console.groq.com](https://console.groq.com))
-- **Redis URL** (local or a cloud instance; TLS is enabled in `application.properties`)
+- **Redis URL** (local or a cloud instance) — see the Redis TLS note below for whether `REDIS_SSL` should be `true` or `false`
+- **Groq model IDs** — optional `CONVERSATION_MODEL` / `FEEDBACK_MODEL` overrides (defaults: `openai/gpt-oss-20b` / `openai/gpt-oss-120b`)
 
 ### Local Setup
 
@@ -241,19 +242,29 @@ Convlytics-LLM/
    deepgram.api-key=${DEEPGRAM_API_KEY}
    deepgram.base-url=${DEEPGRAM_BASE_URL}
    spring.data.redis.url=${REDIS_URL}
+   spring.data.redis.ssl.enabled=${REDIS_SSL}
+   conversation.model=${CONVERSATION_MODEL:openai/gpt-oss-20b}
+   feedback.model=${FEEDBACK_MODEL:openai/gpt-oss-120b}
    ```
    Expected values:
    ```properties
    # Groq (OpenAI-compatible endpoint)
    SPRING_AI_OPENAI_API_KEY=gsk_YOUR_GROQ_API_KEY
    SPRING_AI_OPENAI_BASE_URL=https://api.groq.com/openai
+   CONVERSATION_MODEL=openai/gpt-oss-20b   # or llama-3.3-70b-versatile if tool_use_failed occurs
+   FEEDBACK_MODEL=openai/gpt-oss-120b      # or llama-3.3-70b-versatile
 
    # Deepgram Speech Services
    DEEPGRAM_API_KEY=YOUR_DEEPGRAM_API_KEY
    DEEPGRAM_BASE_URL=https://api.deepgram.com/v1/speak
 
-   # Redis Memory Store
+   # Redis — external/cloud URL needs TLS
    REDIS_URL=rediss://default:YOUR_PASSWORD@YOUR_HOST:YOUR_PORT
+   REDIS_SSL=true
+
+   # Redis — Render internal URL (plaintext private network)
+   # REDIS_URL=redis://red-xxxxxxxx:6379
+   # REDIS_SSL=false
 
    # Login users (see ConvlyticsLLMUserConfig.java)
    u1=YOUR_USERNAME
@@ -261,6 +272,10 @@ Convlytics-LLM/
    u2=YOUR_SECOND_USERNAME
    p2=YOUR_SECOND_PASSWORD
    ```
+   **Redis SSL (`REDIS_SSL`, required — no default):**
+   - **External/cloud (`rediss://...`)** → `REDIS_SSL=true`.
+   - **Render internal (`redis://red-xxxx:6379`)** → `REDIS_SSL=false` (no IP allowlist needed, same account + region required).
+
    A local `.env` file in the project root is gitignored and can be loaded into the process before starting:
    ```powershell
    # PowerShell
