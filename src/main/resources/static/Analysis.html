@@ -1074,6 +1074,14 @@
             margin-bottom: 0;
         }
 
+        .feedback-text [hidden] {
+            display: none !important;
+        }
+
+        .feedback-toggle {
+            margin-top: 18px;
+        }
+
         @keyframes feedback-fade {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
@@ -1857,6 +1865,39 @@
 
         // ---------- AI feedback: live fetch (loading → content / placeholder) ----------
         let fbLoading = false;
+        const FEEDBACK_VISIBLE_BLOCKS = 3;
+
+        function initFeedbackToggle() {
+            const content = $('feedbackContent');
+            if (!content) return;
+            const oldToggle = $('feedbackToggle');
+            if (oldToggle) oldToggle.remove();
+
+            const blocks = Array.from(content.children);
+            blocks.forEach(el => { el.hidden = false; });
+            if (blocks.length <= FEEDBACK_VISIBLE_BLOCKS) return;
+
+            const extra = blocks.slice(FEEDBACK_VISIBLE_BLOCKS);
+            extra.forEach(el => { el.hidden = true; });
+
+            const toggle = document.createElement('button');
+            toggle.className = 'rank-toggle feedback-toggle';
+            toggle.type = 'button';
+            toggle.id = 'feedbackToggle';
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-controls', 'feedbackContent');
+            toggle.textContent = 'View more';
+
+            let expanded = false;
+            toggle.addEventListener('click', () => {
+                expanded = !expanded;
+                extra.forEach(el => { el.hidden = !expanded; });
+                toggle.textContent = expanded ? 'View less' : 'View more';
+                toggle.setAttribute('aria-expanded', String(expanded));
+            });
+
+            content.insertAdjacentElement('afterend', toggle);
+        }
 
         function fbPlaceholderHtml() {
             return `
@@ -1886,9 +1927,12 @@
                 const html = await res.text();
                 if (!html || !html.trim()) throw new Error('Empty feedback response');
                 content.innerHTML = html;
+                initFeedbackToggle();
                 status.innerHTML = '<i class="fas fa-check"></i> Complete';
             } catch (err) {
                 console.error('Feedback load failed:', err);
+                const oldToggle = $('feedbackToggle');
+                if (oldToggle) oldToggle.remove();
                 content.innerHTML = fbPlaceholderHtml();
                 status.innerHTML = '<i class="fas fa-circle-exclamation"></i> Unavailable';
                 const retry = $('fbRetry');

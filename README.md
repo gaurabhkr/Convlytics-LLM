@@ -77,13 +77,15 @@ Convlytics-LLM is an intelligent conversational AI platform engineered to help c
 - **Live Analysis Dashboard**: Opening `Analysis.html` after ending a meeting automatically loads the current session from the backend — transcription, word-score gauge, donut breakdown, low/mid word tags, ranked frequency chart, and LLM feedback.
 
 ### 🤖 Dual LLM Intelligence (Groq)
-- **Conversation Engine**: Fast-response `openai/gpt-oss-20b` on Groq for low-latency, natural, adaptive interview questions.
-- **Evaluator & Feedback Engine**: Stronger `openai/gpt-oss-120b` on Groq that digests the full session transcript to deliver grammar reviews, communication advice, and concrete corrections.
+- **Conversation Engine**: Fast-response Groq model for low-latency, natural, adaptive interview questions. Default is `openai/gpt-oss-20b`; the current deployment uses `qwen/qwen3.8-27b` via `CONVERSATION_MODEL`.
+- **Evaluator & Feedback Engine**: Stronger `openai/gpt-oss-120b` on Groq that digests the full session transcript to deliver grammar reviews, communication advice, and concrete corrections (override with `FEEDBACK_MODEL`).
+- **Free-tier note**: Groq retired Llama (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`) for Free/Developer accounts; use `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, or the `qwen/qwen3.8-27b` preview instead.
 
 ### 🖥️ Frontend Experience
 - **No-Reload Login**: `login.html` authenticates with `fetch('/login')`; wrong credentials show the inline error immediately without reloading the page, and success navigates to `/`.
 - **Interview Controls**: Hardened Sound check with MIME negotiation and clean audio playback, reactive 9-bar audio level meter driven by live voice-frequency bins, retrying New Meeting reset, and inline favicon.
 - **Brand Fonts on Login**: `/fonts/**` is publicly permitted so the login page serves `Fixedsys62.woff` correctly before authentication.
+- **AI Feedback Toggle**: `Analysis.html` collapses long feedback to the first 3 blocks with a "View more" / "View less" toggle.
 
 ### 🎨 Refined Design System
 - **Aesthetic**: Warm umber/stone palette, hairline borders, and dark base (`#08080d`).
@@ -113,7 +115,7 @@ flowchart TD
     end
 
     subgraph LLM ["Dual LLM Cluster (Groq)"]
-        CL["Conversation Model: openai/gpt-oss-20b"]
+        CL["Conversation Model: qwen/qwen3.8-27b"]
         FL["Feedback Model: openai/gpt-oss-120b"]
     end
 
@@ -159,8 +161,8 @@ flowchart TD
 ### **AI Services & Speech Engines**
 | Provider | Model / Endpoint | Role |
 |----------|------------------|------|
-| **Groq** | `openai/gpt-oss-20b` | Low-latency voice interview interaction (conversation model; override with `CONVERSATION_MODEL`) |
-| **Groq** | `openai/gpt-oss-120b` | Comprehensive session grammar & performance review (feedback model; override with `FEEDBACK_MODEL`) |
+| **Groq** | `qwen/qwen3.8-27b` | Current conversation model (Groq free preview; set via `CONVERSATION_MODEL`); default is `openai/gpt-oss-20b` |
+| **Groq** | `openai/gpt-oss-120b` | Current feedback model — comprehensive session grammar & performance review (set via `FEEDBACK_MODEL`) |
 | **Deepgram** | `nova-3` (`en-IN` / `en-US`) | Real-time speech-to-text and confidence scoring |
 | **Deepgram** | Aura (`aura-2-zeus-en`, etc.) | High-fidelity text-to-speech generation |
 
@@ -251,8 +253,8 @@ Convlytics-LLM/
    # Groq (OpenAI-compatible endpoint)
    SPRING_AI_OPENAI_API_KEY=gsk_YOUR_GROQ_API_KEY
    SPRING_AI_OPENAI_BASE_URL=https://api.groq.com/openai
-   CONVERSATION_MODEL=openai/gpt-oss-20b   # or llama-3.3-70b-versatile if tool_use_failed occurs
-   FEEDBACK_MODEL=openai/gpt-oss-120b      # or llama-3.3-70b-versatile
+   CONVERSATION_MODEL=qwen/qwen3.8-27b    # current setup (Groq free preview; default openai/gpt-oss-20b)
+   FEEDBACK_MODEL=openai/gpt-oss-120b     # current setup (default openai/gpt-oss-120b)
 
    # Deepgram Speech Services
    DEEPGRAM_API_KEY=YOUR_DEEPGRAM_API_KEY
