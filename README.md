@@ -242,7 +242,7 @@ Convlytics-LLM/
    deepgram.api-key=${DEEPGRAM_API_KEY}
    deepgram.base-url=${DEEPGRAM_BASE_URL}
    spring.data.redis.url=${REDIS_URL}
-   spring.data.redis.ssl.enabled=${REDIS_SSL}
+   spring.data.redis.ssl.enabled=${REDIS_SSL:true}
    conversation.model=${CONVERSATION_MODEL:openai/gpt-oss-20b}
    feedback.model=${FEEDBACK_MODEL:openai/gpt-oss-120b}
    ```
@@ -258,9 +258,8 @@ Convlytics-LLM/
    DEEPGRAM_API_KEY=YOUR_DEEPGRAM_API_KEY
    DEEPGRAM_BASE_URL=https://api.deepgram.com/v1/speak
 
-   # Redis — external/cloud URL needs TLS
+   # Redis — external/cloud URL (TLS is the default; REDIS_SSL=true optional)
    REDIS_URL=rediss://default:YOUR_PASSWORD@YOUR_HOST:YOUR_PORT
-   REDIS_SSL=true
 
    # Redis — Render internal URL (plaintext private network)
    # REDIS_URL=redis://red-xxxxxxxx:6379
@@ -272,9 +271,9 @@ Convlytics-LLM/
    u2=YOUR_SECOND_USERNAME
    p2=YOUR_SECOND_PASSWORD
    ```
-   **Redis SSL (`REDIS_SSL`, required — no default):**
-   - **External/cloud (`rediss://...`)** → `REDIS_SSL=true`.
-   - **Render internal (`redis://red-xxxx:6379`)** → `REDIS_SSL=false` (no IP allowlist needed, same account + region required).
+   **Redis SSL (`REDIS_SSL`):**
+   - **External/cloud (`rediss://...`)** → `REDIS_SSL=true` (default; no need to set it).
+   - **Render internal (`redis://red-xxxx:6379`)** → set `REDIS_SSL=false` (no IP allowlist needed, same account + region required).
 
    A local `.env` file in the project root is gitignored and can be loaded into the process before starting:
    ```powershell
