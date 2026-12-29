@@ -1152,25 +1152,68 @@
             });
         }
 
-        // ---- Fill-bar → success → real submit to Spring Security login ----
+        // ---- Fill-bar → AJAX auth to Spring Security (no reload on failure) ----
         var loginForm = document.querySelector('.js-form form');
         var loginBtn = document.querySelector('.js-login-btn');
+        var errorMsg = document.getElementById('errorMsg');
         if (loginForm && loginBtn) {
+            var icon = loginBtn.querySelector('i');
+            var label = loginBtn.querySelector('.btn-label');
+            var fill = loginBtn.querySelector('.btn-fill');
+            var authPromise = null;
+
+            var resetLoginBtn = function () {
+                delete loginBtn.dataset.done;
+                loginBtn.removeAttribute('aria-busy');
+                loginBtn.removeAttribute('aria-disabled');
+                if (window.gsap) {
+                    gsap.set([icon, label], { autoAlpha: 1, clearProps: 'opacity,visibility,transform' });
+                    gsap.set(fill, { clearProps: 'width' });
+                }
+                icon.className = 'fas fa-arrow-right';
+                label.textContent = 'Login Now';
+            };
+
             loginForm.addEventListener('submit', function (e) {
                 e.preventDefault();
                 if (loginBtn.dataset.done) return;
                 loginBtn.dataset.done = '1';
+                errorMsg.style.display = 'none';
 
-                var icon = loginBtn.querySelector('i');
-                var label = loginBtn.querySelector('.btn-label');
-                var fill = loginBtn.querySelector('.btn-fill');
+                // Authenticate in the background via Spring Security's /login endpoint.
+                // Success → server redirects to "/" ; failure → redirects to "/login.html?error".
+                var body = new URLSearchParams();
+                body.set('username', loginForm.querySelector('#username').value);
+                body.set('password', loginForm.querySelector('#password').value);
+                authPromise = fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body.toString(),
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }).then(function (res) {
+                    var finalUrl = new URL(res.url || window.location.href, window.location.href);
+                    var failed = finalUrl.pathname === '/login.html' ||
+                                 finalUrl.pathname === '/login' ||
+                                 finalUrl.search.indexOf('error') !== -1;
+                    return res.ok && !failed;
+                }).catch(function () {
+                    return false;
+                });
 
                 var finish = function () {
-                    icon.className = 'fas fa-check';
-                    label.textContent = 'Signed in';
-                    loginBtn.removeAttribute('aria-busy');
-                    loginBtn.setAttribute('aria-disabled', 'true');
-                    setTimeout(function () { loginForm.submit(); }, 300);
+                    authPromise.then(function (ok) {
+                        if (ok) {
+                            icon.className = 'fas fa-check';
+                            label.textContent = 'Signed in';
+                            loginBtn.removeAttribute('aria-busy');
+                            loginBtn.setAttribute('aria-disabled', 'true');
+                            window.location.href = '/';
+                        } else {
+                            resetLoginBtn();
+                            errorMsg.style.display = 'block';
+                        }
+                    });
                 };
 
                 if (!reducedMotion && window.gsap) {

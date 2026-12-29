@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Convlytics AI Interview: record your answers in a real-time voice interview with an LLM interviewer, get a spoken response, and end the meeting when you are done.">
     <title>Convlytics - AI Interview Assistant</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131210'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23c4b6a0'/%3E%3C/svg%3E">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700&display=swap"
@@ -1111,9 +1112,10 @@
             height: 100%;
             border-radius: 2px;
             background: linear-gradient(to top, var(--core-deep), var(--accent-bright));
-            transform: scaleY(0.1);
+            transform: scaleY(var(--lv, 0.08));
             transform-origin: bottom;
-            transition: transform var(--dur-micro) ease;
+            transition: transform 70ms linear;
+            will-change: transform;
         }
 
         .level-bar.recording {
@@ -1708,7 +1710,11 @@
 
         // State
         let mediaRecorder = null;
+        let recordedMime = '';
         let audioChunks = [];
+        let soundCheckBusy = false;
+        let soundCheckUrl = null;
+        let soundCheckTimer = null;
         let isRecording = false;
         let isMeetingEnded = false;
         let isMeetingActive = false;
@@ -1723,6 +1729,7 @@
 
         const STATUS = {
             idle: { text: 'Ready', hint: 'Start a meeting to begin', chip: 'is-idle', label: 'AI Interviewer' },
+            starting: { text: 'Starting', hint: 'Preparing your meeting', chip: 'is-processing', label: 'Starting...' },
             recording: { text: 'Recording', hint: 'Tap to stop', chip: 'is-recording', label: 'Listening...' },
             processing: { text: 'Thinking', hint: 'Please wait', chip: 'is-processing', label: 'Thinking...' },
             speaking: { text: 'Speaking', hint: 'Listening for your answer', chip: 'is-speaking', label: 'Speaking...' },
@@ -1762,25 +1769,113 @@
             timerRaf = requestAnimationFrame(tickTimer);
         }
 
+        function pickAudioMimeType() {
+            if (typeof MediaRecorder === 'undefined') return '';
+            const candidates = [
+                'audio/webm;codecs=opus',
+                'audio/webm',
+                'audio/mp4',
+                'audio/ogg;codecs=opus'
+            ];
+            if (typeof MediaRecorder.isTypeSupported === 'function') {
+                for (const type of candidates) {
+                    if (MediaRecorder.isTypeSupported(type)) return type;
+                }
+            }
+            return '';
+        }
+
+        function createAudioRecorder(stream) {
+            const mime = pickAudioMimeType();
+            return mime
+                ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 128000 })
+                : new MediaRecorder(stream);
+        }
+
         async function soundCheck() {
+            if (soundCheckBusy) return;
+            soundCheckBusy = true;
+            const prev = stage.dataset.state || 'idle';
+            let stream = null;
+            const enableSoundCheck = () => {
+                soundCheckBusy = false;
+                soundCheckBtn.disabled = isMeetingActive;
+            };
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                const rec = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                    throw new Error('MediaRecorder or microphone API unavailable');
+                }
+                soundCheckBtn.disabled = true;
+                stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                });
+                const rec = createAudioRecorder(stream);
                 const chunks = [];
-                const prev = stage.dataset.state || 'idle';
-                rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-                rec.onstop = () => {
+                const blobType = rec.mimeType || pickAudioMimeType() || 'audio/webm';
+                rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+                rec.onerror = () => {
                     stream.getTracks().forEach(t => t.stop());
-                    const url = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
-                    audioPlayer.src = url;
-                    audioPlayer.play().catch(() => {});
+                    enableSoundCheck();
                     setStatus(prev);
+                    showError('Sound check failed. Check your microphone and try again.');
+                };
+                rec.onstop = () => {
+                    if (soundCheckTimer) { clearTimeout(soundCheckTimer); soundCheckTimer = null; }
+                    stream.getTracks().forEach(t => t.stop());
+                    if (!chunks.length) {
+                        enableSoundCheck();
+                        setStatus(prev);
+                        showError('Sound check captured no audio. Check your microphone and try again.');
+                        return;
+                    }
+                    if (soundCheckUrl) URL.revokeObjectURL(soundCheckUrl);
+                    soundCheckUrl = URL.createObjectURL(new Blob(chunks, { type: blobType }));
+                    audioPlayer.pause();
+                    audioPlayer.src = soundCheckUrl;
+                    audioPlayer.currentTime = 0;
+                    audioPlayer.onerror = () => {
+                        audioPlayer.onerror = null;
+                        audioPlayer.onended = null;
+                        audioPlayer.oncanplay = null;
+                        if (soundCheckUrl) {
+                            URL.revokeObjectURL(soundCheckUrl);
+                            soundCheckUrl = null;
+                        }
+                        enableSoundCheck();
+                        setStatus(prev);
+                        showError('Could not load the sound check recording.');
+                    };
+                    audioPlayer.onended = () => {
+                        audioPlayer.onerror = null;
+                        audioPlayer.onended = null;
+                        audioPlayer.oncanplay = null;
+                        enableSoundCheck();
+                        setStatus(prev);
+                        if (soundCheckUrl) {
+                            URL.revokeObjectURL(soundCheckUrl);
+                            soundCheckUrl = null;
+                        }
+                    };
+                    audioPlayer.oncanplay = () => {
+                        audioPlayer.oncanplay = null;
+                        audioPlayer.play().catch(() => {
+                            enableSoundCheck();
+                            setStatus(prev);
+                            showError('Could not play the sound check. Tap Sound check to try again.');
+                        });
+                    };
+                    audioPlayer.load();
                 };
                 setStatus('recording');
-                rec.start();
-                setTimeout(() => rec.stop(), 2000);
+                rec.start(100);
+                soundCheckTimer = setTimeout(() => {
+                    if (rec.state === 'recording') rec.stop();
+                }, 2000);
             } catch (err) {
                 console.error('Sound check failed:', err);
+                if (stream) stream.getTracks().forEach(t => t.stop());
+                enableSoundCheck();
+                setStatus(prev);
                 showError('Microphone access denied. Allow microphone access to run a sound check.');
             }
         }
@@ -1793,13 +1888,15 @@
                 microphone = audioContext.createMediaStreamSource(stream);
                 microphone.connect(analyser);
                 analyser.fftSize = 256;
-                mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+                mediaRecorder = createAudioRecorder(stream);
+                recordedMime = mediaRecorder.mimeType || pickAudioMimeType() || 'audio/webm';
                 mediaRecorder.ondataavailable = e => {
                     if (e.data.size > 0) audioChunks.push(e.data);
                 };
                 mediaRecorder.onstop = async () => {
                     if (audioChunks.length > 0 && !isMeetingEnded) {
-                        await sendAudioToAPI(new Blob(audioChunks, { type: 'audio/webm' }));
+                        const mime = (mediaRecorder.mimeType || recordedMime || 'audio/webm').split(';')[0];
+                        await sendAudioToAPI(new Blob(audioChunks, { type: mime }), mime);
                     }
                     audioChunks = [];
                 };
@@ -1815,17 +1912,21 @@
             if (!analyser || !isRecording) return;
             const data = new Uint8Array(analyser.frequencyBinCount);
             analyser.getByteFrequencyData(data);
-            const seg = Math.floor(data.length / bars.length);
+            // Focus on the voice band (lower bins carry most speech energy) so all 9 bars react.
+            const usable = Math.min(data.length, 64);
+            const seg = Math.max(1, Math.floor(usable / bars.length));
             let total = 0;
             bars.forEach((bar, i) => {
+                const start = i * seg;
                 let sum = 0;
-                for (let j = 0; j < seg; j++) sum += data[i * seg + j];
+                for (let j = 0; j < seg; j++) sum += data[start + j] || 0;
                 const avg = sum / seg;
                 total += avg;
-                bar.style.setProperty('--lv', Math.max(0.08, avg / 255));
+                const level = Math.max(0.08, Math.min(1, (avg / 255) * 2.2));
+                bar.style.setProperty('--lv', level.toFixed(3));
             });
             // live voice level → orb swells with the speaker's volume
-            const mean = Math.min(1, (total / bars.length) / 255 * 1.4);
+            const mean = Math.min(1, (total / bars.length) / 255 * 2.2);
             if (blobContainer) blobContainer.style.setProperty('--live', String(mean));
             rafId = requestAnimationFrame(visualize);
         }
@@ -1841,6 +1942,9 @@
         async function startRecording() {
             if (isMeetingEnded) return;
             if (!mediaRecorder && !(await initRecording())) return;
+            if (audioContext && audioContext.state === 'suspended') {
+                try { await audioContext.resume(); } catch (e) {}
+            }
             audioChunks = [];
             isRecording = true;
             mediaRecorder.start();
@@ -1875,10 +1979,11 @@
             else startRecording();
         }
 
-        async function sendAudioToAPI(audioBlob) {
+        async function sendAudioToAPI(audioBlob, mime) {
             try {
                 const fd = new FormData();
-                fd.append('user-audio', audioBlob, 'recording.mp3');
+                const ext = (mime || '').includes('mp4') ? 'mp4' : (mime || '').includes('ogg') ? 'ogg' : 'webm';
+                fd.append('user-audio', audioBlob, 'recording.' + ext);
                 const res = await fetch(API_ENDPOINTS.conversation, { method: 'POST', body: fd });
                 if (!res.ok) throw new Error('Server error: ' + res.status);
                 playResponse(await res.blob());
@@ -1925,7 +2030,22 @@
         }
 
         async function newMeeting() {
-            try { await fetch(API_ENDPOINTS.clearFiles); } catch (e) { console.error('Error clearing files:', e); }
+            if (isMeetingActive) return;
+            newMeetingBtn.disabled = true;
+            setStatus('starting');
+            let attempt = 0;
+            while (true) {
+                attempt += 1;
+                try {
+                    const res = await fetch(API_ENDPOINTS.clearFiles, { cache: 'no-store' });
+                    if (!res.ok) throw new Error('Server error: ' + res.status);
+                    break;
+                } catch (e) {
+                    console.error('Error clearing files (attempt ' + attempt + '):', e);
+                    showError('Could not prepare a new meeting. Retrying...');
+                    await new Promise(r => setTimeout(r, 1500));
+                }
+            }
             isMeetingEnded = false;
             isMeetingActive = true;
             stage.classList.add('in-meeting');
@@ -1948,8 +2068,12 @@
             if (isRecording && mediaRecorder) mediaRecorder.stop();
             cancelAnimationFrame(rafId);
             cancelAnimationFrame(timerRaf);
+            audioPlayer.onerror = null;
+            audioPlayer.onended = null;
+            audioPlayer.oncanplay = null;
             audioPlayer.pause();
-            audioPlayer.src = '';
+            audioPlayer.removeAttribute('src');
+            audioPlayer.load();
             speechSynthesis.cancel();
             resetBars();
             setStatus('ended');

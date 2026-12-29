@@ -74,10 +74,16 @@ Convlytics-LLM is an intelligent conversational AI platform engineered to help c
   - ⚠️ **Almost There ($0.60 - 0.80$)**: Identifies words with minor clarity issues.
   - ✅ **Excellent ($> 0.80$)**: Validates fluently pronounced speech.
 - **Mispronunciation Frequency**: Visualizes word distributions to expose recurring speech habits.
+- **Live Analysis Dashboard**: Opening `Analysis.html` after ending a meeting automatically loads the current session from the backend — transcription, word-score gauge, donut breakdown, low/mid word tags, ranked frequency chart, and LLM feedback.
 
-### 🤖 Dual LLM Intelligence
-- **Conversation Engine**: Specialized fast-response LLM (Liquid AI via OpenRouter) focused on natural, adaptive interview questioning.
-- **Evaluator & Feedback Engine**: High-capacity feedback LLM (`nemotron-3-super-120b-a12b:free` via OpenRouter) that digests the full session transcript to deliver grammar reviews, communication advice, and concrete corrections.
+### 🤖 Dual LLM Intelligence (Groq)
+- **Conversation Engine**: Fast-response `openai/gpt-oss-20b` on Groq for low-latency, natural, adaptive interview questions.
+- **Evaluator & Feedback Engine**: Stronger `openai/gpt-oss-120b` on Groq that digests the full session transcript to deliver grammar reviews, communication advice, and concrete corrections.
+
+### 🖥️ Frontend Experience
+- **No-Reload Login**: `login.html` authenticates with `fetch('/login')`; wrong credentials show the inline error immediately without reloading the page, and success navigates to `/`.
+- **Interview Controls**: Hardened Sound check with MIME negotiation and clean audio playback, reactive 9-bar audio level meter driven by live voice-frequency bins, retrying New Meeting reset, and inline favicon.
+- **Brand Fonts on Login**: `/fonts/**` is publicly permitted so the login page serves `Fixedsys62.woff` correctly before authentication.
 
 ### 🎨 Refined Design System
 - **Aesthetic**: Warm umber/stone palette, hairline borders, and dark base (`#08080d`).
@@ -106,9 +112,9 @@ flowchart TD
         TTS["Deepgram TTS (Aura)"]
     end
 
-    subgraph LLM ["Dual LLM Cluster (OpenRouter)"]
-        CL["Conversation Model: Liquid AI"]
-        FL["Feedback Model: Nvidia Nemotron 120B"]
+    subgraph LLM ["Dual LLM Cluster (Groq)"]
+        CL["Conversation Model: openai/gpt-oss-20b"]
+        FL["Feedback Model: openai/gpt-oss-120b"]
     end
 
     subgraph Storage ["Session & State"]
@@ -153,10 +159,10 @@ flowchart TD
 ### **AI Services & Speech Engines**
 | Provider | Model / Endpoint | Role |
 |----------|------------------|------|
-| **OpenRouter** | Liquid AI | Low-latency voice interview interaction |
-| **OpenRouter** | `nemotron-3-super-120b-a12b:free` | Comprehensive session grammar & performance review |
+| **Groq** | `openai/gpt-oss-20b` | Low-latency voice interview interaction (conversation model) |
+| **Groq** | `openai/gpt-oss-120b` | Comprehensive session grammar & performance review (feedback model) |
 | **Deepgram** | `nova-3` (`en-IN` / `en-US`) | Real-time speech-to-text and confidence scoring |
-| **Deepgram** | Aura (`aura-angus-en`, `aura-2-zeus-en`, etc.) | High-fidelity text-to-speech generation |
+| **Deepgram** | Aura (`aura-2-zeus-en`, etc.) | High-fidelity text-to-speech generation |
 
 ### **Frontend & Motion**
 - **HTML5 & Modern Vanilla JavaScript (ES6+)**
@@ -215,7 +221,8 @@ Convlytics-LLM/
 - **Maven 3.8+**
 - **Redis Server** (Local or cloud-hosted instance such as Upstash / Redis Cloud)
 - **Deepgram API Key** ([deepgram.com](https://deepgram.com))
-- **OpenAI-compatible API Key** (e.g. [OpenRouter](https://openrouter.ai))
+- **Groq API Key** ([console.groq.com](https://console.groq.com))
+- **Redis URL** (local or a cloud instance; TLS is enabled in `application.properties`)
 
 ### Local Setup
 
@@ -225,38 +232,64 @@ Convlytics-LLM/
    cd Convlytics-LLM
    ```
 
-2. **Configure Environment Keys:**
-   
-   Open `src/main/resources/application.properties` and provide your API keys:
+2. **Configure Environment Variables:**
+
+   `src/main/resources/application.properties` reads all secrets from environment variables:
    ```properties
-   # OpenRouter / OpenAI API Configuration
-   spring.ai.openai.api-key=YOUR_OPENROUTER_API_KEY
-   spring.ai.openai.base-url=https://openrouter.ai/api/v1
-   
+   spring.ai.openai.api-key=${SPRING_AI_OPENAI_API_KEY}
+   spring.ai.openai.base-url=${SPRING_AI_OPENAI_BASE_URL}
+   deepgram.api-key=${DEEPGRAM_API_KEY}
+   deepgram.base-url=${DEEPGRAM_BASE_URL}
+   spring.data.redis.url=${REDIS_URL}
+   ```
+   Expected values:
+   ```properties
+   # Groq (OpenAI-compatible endpoint)
+   SPRING_AI_OPENAI_API_KEY=gsk_YOUR_GROQ_API_KEY
+   SPRING_AI_OPENAI_BASE_URL=https://api.groq.com/openai
+
    # Deepgram Speech Services
-   deepgram.api-key=YOUR_DEEPGRAM_API_KEY
-   deepgram.base-url=https://api.deepgram.com/v1/speak
-   
+   DEEPGRAM_API_KEY=YOUR_DEEPGRAM_API_KEY
+   DEEPGRAM_BASE_URL=https://api.deepgram.com/v1/speak
+
    # Redis Memory Store
-   spring.data.redis.url=redis://default:YOUR_PASSWORD@YOUR_HOST:YOUR_PORT
-   spring.data.redis.ssl.enabled=true
+   REDIS_URL=rediss://default:YOUR_PASSWORD@YOUR_HOST:YOUR_PORT
+
+   # Login users (see ConvlyticsLLMUserConfig.java)
+   u1=YOUR_USERNAME
+   p1=YOUR_PASSWORD
+   u2=YOUR_SECOND_USERNAME
+   p2=YOUR_SECOND_PASSWORD
+   ```
+   A local `.env` file in the project root is gitignored and can be loaded into the process before starting:
+   ```powershell
+   # PowerShell
+   Get-Content .env | ForEach-Object {
+     $line = $_.Trim()
+     if ($line -and -not $line.StartsWith('#')) {
+       $k, $v = $line -split '=', 2
+       [Environment]::SetEnvironmentVariable($k.Trim(), $v.Trim(), 'Process')
+     }
+   }
    ```
 
    > [!CAUTION]
-   > Never commit real keys or private connection strings to version control. Keep credentials confined to `.properties` files ignored by git or pass them as system environment variables.
+   > Never commit real keys, tokens, or private connection strings to version control. Keep credentials in `.env` / local environment variables, not in tracked files.
 
 3. **Build & Package:**
    ```bash
-   mvn clean install
+   ./mvnw clean install
+   # Windows: .\mvnw.cmd clean install
    ```
 
 4. **Run the Application:**
    ```bash
-   mvn spring-boot:run
+   ./mvnw spring-boot:run
+   # Windows: .\mvnw.cmd spring-boot:run
    ```
 
 5. **Open in Browser:**
-   Visit `http://localhost:8080` to launch the platform.
+   Visit `http://localhost:8080` and sign in via `login.html`. After recording an interview and ending the meeting, open `Analysis.html` to load the live session results.
 
 ---
 
@@ -305,7 +338,7 @@ Distributed under the MIT License. See [`LICENSE`](LICENSE) for more information
 
 * **Author**: [Gaurabh Kumar](https://github.com/gaurabhkr)
 * **Speech Processing**: [Deepgram](https://deepgram.com/)
-* **Language Models**: [OpenRouter](https://openrouter.ai/)
+* **Language Models**: [Groq](https://groq.com/)
 * **Framework**: [Spring AI](https://spring.io/projects/spring-ai)
 
 <div align="center">

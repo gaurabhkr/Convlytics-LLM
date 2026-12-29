@@ -15,7 +15,7 @@ public class ConvlyticsLLMSecurityConfiguration {
 		http
 		.csrf(csrf -> csrf.disable())
 		.authorizeHttpRequests(auth->auth
-				.requestMatchers("/login.html","/error","/", "/index.html", "/css/**", "/js/**","/silk-bg.webm").permitAll()
+				.requestMatchers("/login.html","/error","/", "/index.html", "/css/**", "/js/**", "/fonts/**", "/favicon.ico", "/silk-bg.webm").permitAll()
 				.anyRequest().authenticated())
 		.formLogin(form->form
 				.loginPage("/login.html")

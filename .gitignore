@@ -39,3 +39,7 @@ logintest.html
 conversationtest.html
 
 AGENTS.md
+
+# Local temporary environment values (never commit)
+.env
+bug.md

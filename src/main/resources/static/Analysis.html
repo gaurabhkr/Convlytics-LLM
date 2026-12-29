@@ -1761,24 +1761,30 @@
         function initNewChat() {
             const btn = $('newChatBtn');
             if (!btn) return;
-            btn.addEventListener('click', () => {
-                if (location.protocol.startsWith('http')) {
-                    fetch('/api/newchat').catch(() => {});
+            btn.addEventListener('click', async () => {
+                try {
+                    if (location.protocol.startsWith('http')) {
+                        await fetch('/api/files/clear', { cache: 'no-store' });
+                    }
+                } catch (e) {
+                    console.error('Error clearing session:', e);
                 }
                 applyEmptyState(true);
             });
         }
 
-        // ---------- Word frequency rank (derived from the transcription) ----------
-        function renderRankChart() {
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // ---------- Word frequency rank (derived from flagged words + transcription) ----------
+        function renderRankChart(flaggedWords, transcriptText) {
             const list = $('rankList');
-            const transEl = document.querySelector('.transcription-box p');
-            if (!list || !transEl) return;
-            const text = transEl.textContent;
-            const flagged = [
-                'especially', 'pronunciation', 'comfortable', 'opportunity',
-                'interview', 'develop', 'career', 'collaboration', 'environment'
-            ];
+            if (!list) return;
+            const text = transcriptText || '';
+            const flagged = Array.from(new Set((flaggedWords || []).filter(Boolean)));
             const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const rows = flagged.map(w => {
                 const m = text.match(new RegExp('\\b' + esc(w) + '\\b', 'gi'));
@@ -1799,7 +1805,7 @@
                 const pct = Math.round((r.n / total) * 100);
                 return `
                     <div class="rank-item" style="animation-delay: ${i * 60}ms;">
-                        <span class="rank-label">${r.w}</span>
+                        <span class="rank-label">${escapeHtml(r.w)}</span>
                         <span class="rank-bar-wrap"><span class="rank-bar" style="width: ${(r.n / maxN) * 100}%;"></span></span>
                         <span class="rank-count">${pct}%</span>
                     </div>
@@ -1849,9 +1855,7 @@
             });
         }
 
-        // ---------- AI feedback: mock fetch (loading → content / placeholder) ----------
-        let fbAvailable = true;
-        let mockFeedbackHtml = null;
+        // ---------- AI feedback: live fetch (loading → content / placeholder) ----------
         let fbLoading = false;
 
         function fbPlaceholderHtml() {
@@ -1870,27 +1874,30 @@
             const content = $('feedbackContent');
             const skel = $('feedbackSkeleton');
             const status = $('aiStatus');
-            if (!mockFeedbackHtml && content) mockFeedbackHtml = content.innerHTML;
+            if (!content) { fbLoading = false; return; }
 
             skel.hidden = false;
             content.hidden = true;
             status.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading…';
 
-            await new Promise(r => setTimeout(r, 650));   // simulate fetch latency
-
-            skel.hidden = true;
-            content.hidden = false;
-
-            if (fbAvailable && mockFeedbackHtml) {
-                content.innerHTML = mockFeedbackHtml;
+            try {
+                const res = await fetch('/api/llm-final-trascription', { cache: 'no-store' });
+                if (!res.ok) throw new Error('Server error: ' + res.status);
+                const html = await res.text();
+                if (!html || !html.trim()) throw new Error('Empty feedback response');
+                content.innerHTML = html;
                 status.innerHTML = '<i class="fas fa-check"></i> Complete';
-            } else {
+            } catch (err) {
+                console.error('Feedback load failed:', err);
                 content.innerHTML = fbPlaceholderHtml();
                 status.innerHTML = '<i class="fas fa-circle-exclamation"></i> Unavailable';
                 const retry = $('fbRetry');
-                if (retry) retry.addEventListener('click', () => { fbAvailable = true; loadFeedback(); });
+                if (retry) retry.addEventListener('click', () => loadFeedback());
+            } finally {
+                skel.hidden = true;
+                content.hidden = false;
+                fbLoading = false;
             }
-            fbLoading = false;
         }
 
         // ---------- Copy button ----------
@@ -1898,9 +1905,8 @@
             const btn = $('copyBtn');
             const textEl = document.querySelector('.transcription-box p');
             if (!btn || !textEl) return;
-            const text = textEl.textContent;
             btn.addEventListener('click', () => {
-                navigator.clipboard.writeText(text).then(() => {
+                navigator.clipboard.writeText(textEl.textContent).then(() => {
                     btn.classList.add('copied');
                     btn.innerHTML = '<i class="fas fa-check"></i> Copied';
                     setTimeout(() => {
@@ -1911,24 +1917,137 @@
             });
         }
 
+        // ---------- Live analysis rendering ----------
+        function renderStats(score, lowCount, midCount, total) {
+            $('statScore').textContent = String(score);
+            $('statLow').textContent = String(lowCount);
+            $('statMid').textContent = String(midCount);
+            const notes = document.querySelectorAll('.stats-grid .stat-note');
+            if (notes[0]) notes[0].textContent = total + ' word' + (total === 1 ? '' : 's') + ' analysed';
+        }
+
+        function renderGauge(score) {
+            score = Math.max(0, Math.min(100, Number(score) || 0));
+            const fill = $('gaugeFill');
+            const finalOffset = ARC_LEN * (1 - score / 100);
+            fill.setAttribute('stroke-dashoffset', String(finalOffset));
+            $('gaugeValueText').textContent = String(score);
+            const label = $('gaugeLabelText');
+            let cls = 'fair', text = 'Needs work';
+            if (score >= 70) { cls = 'excellent'; text = 'Excellent'; }
+            else if (score >= 40) { cls = 'good'; text = 'Good'; }
+            label.setAttribute('class', 'gauge-label ' + cls);
+            label.textContent = text;
+            drawGauge();
+        }
+
+        function renderDonut(lowCount, midCount, total) {
+            const okCount = Math.max(0, total - lowCount - midCount);
+            const counts = [lowCount, midCount, okCount];
+            const segs = [$('segLow'), $('segWarn'), $('segOk')];
+            let acc = 0;
+            segs.forEach((seg, i) => {
+                const len = total > 0 ? (counts[i] / total) * DONUT_CIRC : 0;
+                seg.setAttribute('stroke-dasharray', `${len} ${DONUT_CIRC - len}`);
+                seg.setAttribute('stroke-dashoffset', String(-acc));
+                acc += len;
+            });
+            $('donutTotalText').textContent = String(total);
+            $('donutTotalText').setAttribute('data-count', String(total));
+            const vals = ['legendLowValue', 'legendWarnValue', 'legendOkValue'];
+            const pcts = ['legendLowPercent', 'legendWarnPercent', 'legendOkPercent'];
+            counts.forEach((c, i) => {
+                $(vals[i]).textContent = String(c);
+                $(vals[i]).setAttribute('data-count', String(c));
+                $(pcts[i]).textContent = total > 0 ? Math.round((c / total) * 100) + '%' : '0%';
+            });
+            drawDonut();
+        }
+
+        function renderWordTags(containers, words, cls) {
+            containers.forEach(container => {
+                if (!container) return;
+                container.innerHTML = '';
+                if (!words.length) {
+                    const span = document.createElement('span');
+                    span.className = 'word-empty';
+                    span.textContent = 'No flagged words in this category';
+                    container.appendChild(span);
+                    return;
+                }
+                words.forEach((w, i) => {
+                    const span = document.createElement('span');
+                    span.className = 'word-tag ' + cls;
+                    span.style.animationDelay = (i * 40) + 'ms';
+                    span.textContent = w;
+                    container.appendChild(span);
+                });
+            });
+        }
+
+        async function fetchText(url) {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(url + ' -> ' + res.status);
+            return res.text();
+        }
+
+        async function fetchJson(url) {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(url + ' -> ' + res.status);
+            return res.json();
+        }
+
+        async function loadAnalysis() {
+            applyEmptyState(true);
+            try {
+                const [transcriptRaw, lowRaw, midRaw, scoreRaw, totalRaw] = await Promise.all([
+                    fetchText('/api/conversation-transcription'),
+                    fetchJson('/api/low-words'),
+                    fetchJson('/api/mid-words'),
+                    fetchText('/api/word-score'),
+                    fetchText('/api/total-word')
+                ]);
+                const transcript = transcriptRaw || '';
+                const lowWords = Array.isArray(lowRaw) ? lowRaw : [];
+                const midWords = Array.isArray(midRaw) ? midRaw : [];
+                const score = parseInt(scoreRaw, 10) || 0;
+                const total = parseInt(totalRaw, 10) || 0;
+                const bodyText = transcript.replace(/^(Conversation|Coversation):-?/i, '').trim();
+                const hasData = total > 0 || bodyText.length > 0;
+                if (!hasData) {
+                    applyEmptyState(true);
+                    return;
+                }
+                applyEmptyState(false);
+                renderStats(score, lowWords.length, midWords.length, total);
+                renderGauge(score);
+                renderDonut(lowWords.length, midWords.length, total);
+                const tagContainers = document.querySelectorAll('.word-tags');
+                renderWordTags([tagContainers[0]], lowWords, 'danger');
+                renderWordTags([tagContainers[1]], midWords, 'warn');
+                const transEl = document.querySelector('.transcription-box p');
+                if (transEl) transEl.innerHTML = transcript || 'No transcription available yet.';
+                renderRankChart(lowWords.concat(midWords), transcript);
+                loadFeedback();
+            } catch (err) {
+                console.error('Failed to load analysis data:', err);
+                applyEmptyState(true);
+            }
+        }
+
         // ---------- Init ----------
         document.addEventListener('DOMContentLoaded', () => {
-            // no session data yet → show the empty state
             applyEmptyState(true);
-            // charts draw on load — resolution-independent, always visible
             drawGauge();
             drawDonut();
             initReveals();
             initChartScrollFills();
             initCountUpScrollReplays();
-            ['donutTotalText', 'legendLowValue', 'legendWarnValue', 'legendOkValue']
-                .forEach(countUp);
             initNavMenu();
             initNewChat();
-            renderRankChart();
             initLegendInteractions();
-            loadFeedback();
             initCopy();
+            loadAnalysis();
         });
     </script>
 
